@@ -89,6 +89,7 @@ T = {
         "conf_wa": "Написать в WhatsApp", "conf_enroll_wa": "Записаться в WhatsApp", "conf_past": "Мероприятие завершено",
         "conf_gal_btn": "Как проходило мероприятие", "conf_gal_h": "Как проходило мероприятие", "conf_gal_alt": "Фото с конференции",
         "conf_gal_prev": "Предыдущее фото", "conf_gal_next": "Следующее фото",
+        "conf_gal_more": "Посмотреть полную галерею", "conf_gal_more_sub": "Google Диск",
         "conf_topics_h": "Основные темы", "conf_focus_h": "Отдельное внимание",
         "conf_agenda_h": "Что ждёт участников", "conf_audience_h": "Для кого",
         "conf_speakers_h": "Научные руководители", "conf_org_h": "Организаторы",
@@ -159,6 +160,7 @@ T = {
         "conf_wa": "WhatsApp-қа жазу", "conf_enroll_wa": "WhatsApp арқылы жазылу", "conf_past": "Іс-шара аяқталды",
         "conf_gal_btn": "Іс-шара қалай өтті", "conf_gal_h": "Іс-шара қалай өтті", "conf_gal_alt": "Конференциядан фото",
         "conf_gal_prev": "Алдыңғы фото", "conf_gal_next": "Келесі фото",
+        "conf_gal_more": "Толық галереяны көру", "conf_gal_more_sub": "Google Диск",
         "conf_topics_h": "Негізгі тақырыптар", "conf_focus_h": "Ерекше назар",
         "conf_agenda_h": "Қатысушыларды не күтіп тұр", "conf_audience_h": "Кімдерге арналған",
         "conf_speakers_h": "Ғылыми жетекшілер", "conf_org_h": "Ұйымдастырушылар",
@@ -229,6 +231,7 @@ T = {
         "conf_wa": "Message on WhatsApp", "conf_enroll_wa": "Register on WhatsApp", "conf_past": "This event has ended",
         "conf_gal_btn": "How the event went", "conf_gal_h": "How the event went", "conf_gal_alt": "Photo from the conference",
         "conf_gal_prev": "Previous photo", "conf_gal_next": "Next photo",
+        "conf_gal_more": "View full gallery", "conf_gal_more_sub": "Google Drive",
         "conf_topics_h": "Key topics", "conf_focus_h": "Special focus",
         "conf_agenda_h": "What to expect", "conf_audience_h": "Who it's for",
         "conf_speakers_h": "Scientific supervisors", "conf_org_h": "Organizers",
@@ -779,6 +782,16 @@ def conf_gallery_parts(lang):
             f'<button type="button" class="conf-gal-item" data-full="{full}" aria-label="{esc(alt)}">'
             f'<img src="{thumb}" alt="{esc(alt)}" loading="lazy" decoding="async" '
             f'width="900" height="600"></button>')
+    gal_url = (CONF or {}).get("gallery_url") or ""
+    if gal_url:
+        items.append(
+            f'<a class="conf-gal-more" href="{esc(gal_url)}" target="_blank" rel="noopener noreferrer">'
+            f'<span class="conf-gal-more-icon" aria-hidden="true">'
+            f'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'
+            f'<path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg></span>'
+            f'<span class="conf-gal-more-title">{esc(t["conf_gal_more"])}</span>'
+            f'<span class="conf-gal-more-sub">{esc(t["conf_gal_more_sub"])}</span></a>')
     meta = f'{cval("date_short", lang)} · {cval("venue", lang)}'
     button = f'<button type="button" class="btn btn-ghost conf-gal-btn" data-conf-gallery hidden>{esc(t["conf_gal_btn"])}</button>'
     modal = f"""

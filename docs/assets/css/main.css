@@ -368,6 +368,13 @@ footer small{color:#9db8bc}
 .conf-gal-item:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .conf-gal-item img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
 .conf-gal-item:hover img{transform:scale(1.045)}
+.conf-gal-more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 14px;text-align:center;text-decoration:none;aspect-ratio:3/2;border-radius:14px;border:1.5px solid #b5d5d6;background:linear-gradient(135deg,#f0f8f8 0%,#e2f1f1 100%);color:var(--ink);transition:background .25s,border-color .25s,box-shadow .25s,transform .25s}
+.conf-gal-more:hover{border-color:var(--teal);background:linear-gradient(135deg,#e6f4f4 0%,#d3ebeb 100%);box-shadow:0 10px 26px rgba(11,125,132,.18);transform:translateY(-1px)}
+.conf-gal-more:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.conf-gal-more-icon{width:38px;height:38px;border-radius:50%;background:var(--teal);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(11,125,132,.25);transition:transform .25s,background .25s}
+.conf-gal-more:hover .conf-gal-more-icon{background:#096b71;transform:scale(1.06)}
+.conf-gal-more-title{font-weight:700;font-size:13.5px;line-height:1.25;color:#14333a}
+.conf-gal-more-sub{font-size:12px;font-weight:600;color:var(--teal);line-height:1.2}
 .conf-lightbox{position:fixed;inset:0;z-index:120;background:rgba(13,24,29,.92);display:flex;align-items:center;justify-content:center;padding:44px 56px}
 .conf-lightbox[hidden]{display:none}
 .conf-lightbox img{max-width:min(1600px,100%);max-height:86vh;border-radius:10px;box-shadow:0 22px 70px rgba(0,0,0,.55);display:block}
@@ -379,6 +386,11 @@ footer small{color:#9db8bc}
 .conf-lb-close:hover{background:rgba(255,255,255,.28)}
 @media(max-width:640px){
   .conf-gal-grid{grid-template-columns:repeat(2,1fr);gap:8px;padding:0 12px 14px}
+  .conf-gal-more{padding:8px 10px;gap:4px}
+  .conf-gal-more-icon{width:30px;height:30px}
+  .conf-gal-more-icon svg{width:16px;height:16px}
+  .conf-gal-more-title{font-size:12px}
+  .conf-gal-more-sub{font-size:11px}
   .conf-gal-head{padding:20px 18px 10px}
   .conf-gal-btn{width:100%;justify-content:center}
   .conf-lightbox{padding:12px}
