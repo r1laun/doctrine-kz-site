@@ -2,7 +2,7 @@
 Run: python3 tools/build.py
 Output: docs/{ru,kk,en}/*.html + sitemap/robots/root index.
 """
-import json, os, html, re, sys, hashlib
+import datetime, json, os, html, re, sys, hashlib
 from urllib.parse import quote
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from i18n_data import FRAGS
@@ -83,6 +83,8 @@ T = {
         "stress_badge": "Набор закрыт", "stress_btn": "В лист ожидания →",
         "wa_stress_msg": "Здравствуйте! Хочу записаться в лист ожидания на следующий поток по нагрузочному тестированию.",
         "filter_record": "В записи",
+        "filter_reset": "Сбросить", "empty_sched": "По вашему запросу курсы не найдены.", "empty_reset": "Сбросить фильтры",
+        "back_home": "← На главную", "not_found_t": "Страница не найдена",
         "founder_alt": "Основатель центра Doctrine",
         "conf_badge": "Конференция", "conf_when": "Когда", "conf_venue": "Место",
         "conf_reg": "Регистрация", "conf_more": "Подробнее о конференции →", "conf_more_short": "Подробнее →",
@@ -154,6 +156,8 @@ T = {
         "stress_badge": "Қабылдау жабылды", "stress_btn": "Күту парағына жазылу →",
         "wa_stress_msg": "Сәлеметсіз бе! Жүктемелік тестілеу бойынша келесі ағынның күту парағына жазылғым келеді.",
         "filter_record": "Жазбада",
+        "filter_reset": "Тазарту", "empty_sched": "Сұранысыңыз бойынша курстар табылмады.", "empty_reset": "Сүзгілерді тазарту",
+        "back_home": "← Басты бетке", "not_found_t": "Бет табылмады",
         "founder_alt": "Doctrine орталығының негізін қалаушы",
         "conf_badge": "Конференция", "conf_when": "Қашан", "conf_venue": "Орын",
         "conf_reg": "Тіркелу", "conf_more": "Конференция туралы толығырақ →", "conf_more_short": "Толығырақ →",
@@ -225,6 +229,8 @@ T = {
         "stress_badge": "Enrollment closed", "stress_btn": "Join waitlist →",
         "wa_stress_msg": "Hello! I would like to join the waiting list for the next stress testing intake.",
         "filter_record": "On demand",
+        "filter_reset": "Reset", "empty_sched": "No courses match your search.", "empty_reset": "Reset filters",
+        "back_home": "← Back to home", "not_found_t": "Page not found",
         "founder_alt": "Founder of the Doctrine centre",
         "conf_badge": "Conference", "conf_when": "When", "conf_venue": "Venue",
         "conf_reg": "Registration", "conf_more": "More about the conference →", "conf_more_short": "Details →",
@@ -258,6 +264,7 @@ def esc(s):
     return html.escape(str(s or ""), quote=True)
 
 _ASSET_V = {}
+_DATA_V = {}
 
 def av(rel):
     """Cache-busting query for a static asset: short sha1 of its content.
@@ -272,6 +279,17 @@ def av(rel):
             _ASSET_V[rel] = ""
     return f"{rel}?v={_ASSET_V[rel]}" if _ASSET_V[rel] else rel
 
+def dv(rel):
+    """Cache-busting query for a JSON data file in docs/data/."""
+    if rel not in _DATA_V:
+        path = os.path.join(DATA, rel)
+        try:
+            with open(path, "rb") as f:
+                _DATA_V[rel] = hashlib.sha1(f.read()).hexdigest()[:8]
+        except FileNotFoundError:
+            _DATA_V[rel] = ""
+    return f"{rel}?v={_DATA_V[rel]}" if _DATA_V[rel] else rel
+
 OG_LOCALE = {"ru": "ru_RU", "kk": "kk_KZ", "en": "en_US"}
 
 ORG_LD = {
@@ -283,7 +301,7 @@ ORG_LD = {
     "sameAs": ["https://www.instagram.com/doctrine_centre"],
 }
 
-def head(lang, title, desc, page="index.html", og_img="logo.jpg"):
+def head(lang, title, desc, page="index.html", og_img="logo.jpg", noindex=False):
     canon = f"https://doctrine.kz/{lang}/{page}"
     hreflangs = "\n".join(
         f'<link rel="alternate" hreflang="{l}" href="https://doctrine.kz/{l}/{page}">'
@@ -292,11 +310,12 @@ def head(lang, title, desc, page="index.html", og_img="logo.jpg"):
     alternates = "\n".join(
         f'<meta property="og:locale:alternate" content="{OG_LOCALE[l]}">'
         for l in LANGS if l != lang)
+    robots_meta = '\n<meta name="robots" content="noindex, nofollow">' if noindex else ""
     return f"""<!DOCTYPE html>
 <html lang="{lang}">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">{robots_meta}
 <meta name="google-site-verification" content="qJzxeKkHh609EgW7CYFq2U6r2_7NLROGmrEPiGJlGwE">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-07751DJT62"></script>
@@ -529,18 +548,19 @@ def course_cards(lang, limit=None, fmt=None, skip_archived=False, only_archived=
         disp = pick_display(c)
         price = (disp.get("price") or "").strip() or first_nonempty(sessions, "price")
         hours = tr_hours((disp.get("hours") or "").strip() or first_nonempty(sessions, "hours"), lang)
-        dlines = tr_dates(disp.get("dates", "") or "", lang).split("\n")
-        dates = dlines[0] + (f" (+{len(dlines) - 1})" if len(dlines) > 1 else "")
         n = len(c["sessions"])
         fmt_label = T[lang]["fmt_online"] if c["format"] == "online" else T[lang]["fmt_offline"]
         fmt_cls = "fmt-online" if c["format"] == "online" else "fmt-offline"
         ts = (c.get("latest") or "").replace("-", "")
+        start_ts = (c.get("next_date") or c.get("latest") or "").replace("-", "")
         open_attr = ' data-open="1"' if c.get("open") else ""
         is_arch = bool(c.get("archived"))
         rec_st = c.get("record_status", "available")
         can_rec = c.get("can_record", True)
 
         if is_arch:
+            dates_html = ""
+            sess_badge = ""
             if rec_st == "brunch":
                 card_badge = f'<span class="badge badge-past">{esc(T[lang]["brunch_badge"])}</span>'
                 action_btn = f'<a class="btn btn-ghost" href="{wa_brunch_link(lang)}" target="_blank" rel="noopener">{esc(T[lang]["brunch_btn"])}</a>'
@@ -551,15 +571,27 @@ def course_cards(lang, limit=None, fmt=None, skip_archived=False, only_archived=
                 card_badge = f'<span class="badge badge-record">{esc(T[lang]["record_badge"])}</span>'
                 action_btn = f'<a class="btn btn-primary btn-record" href="{wa_record_link(c, lang)}" target="_blank" rel="noopener">{esc(T[lang]["record_btn"])}</a>'
         else:
+            dlines = tr_dates(disp.get("dates", "") or "", lang).split("\n")
+            first_d = dlines[0] if dlines else ""
+            if n > 1:
+                last_raw = tr_dates((sessions[-1].get("dates") or "").split("\n")[0], lang)
+                first_day = first_d.split(" - ")[0].strip()
+                last_day = last_raw.split(" - ")[0].strip()
+                dates_str = f"{first_day} – {last_day}" if (first_day and last_day and first_day != last_day) else first_d
+            else:
+                dates_str = first_d + (f" (+{len(dlines) - 1})" if len(dlines) > 1 else "")
+            dates_html = f'<div class="meta card-dates">{esc(dates_str)}</div>' if dates_str else ""
+            sess_badge = f'<span class="badge badge-sessions">{n} {sess_word(lang, n)}</span>' if n > 1 else ""
             card_badge = ""
             action_btn = f'<a class="btn btn-primary" href="{FORM}?usp=pp_url&entry_course={c["id"]}" target="_blank" rel="noopener">{esc(T[lang]["enroll"])}</a>'
 
         rec_attr = ' data-record="1"' if (can_rec and is_arch) else ""
-        out.append(f"""<div class="card{' is-past' if is_arch else ''}" data-fmt="{c["format"]}" data-ts="{ts}" data-record-status="{rec_st}"{rec_attr}{open_attr}>
+        start_attr = f' data-start="{start_ts}"' if start_ts else ""
+        out.append(f"""<div class="card{' is-past' if is_arch else ''}" data-fmt="{c["format"]}" data-ts="{ts}"{start_attr} data-record-status="{rec_st}"{rec_attr}{open_attr}>
 <div class="card-body">
-<div class="badges">{card_badge}<span class="badge format {fmt_cls}">{esc(fmt_label)}</span>{f'<span class="badge hours">{esc(hours)}</span>' if hours else ""}{f'<span class="badge">{n} {sess_word(lang, n)}</span>' if n > 1 else ""}</div>
+<div class="badges">{card_badge}<span class="badge format {fmt_cls}">{esc(fmt_label)}</span>{f'<span class="badge hours">{esc(hours)}</span>' if hours else ""}{sess_badge}</div>
 <h3>{esc(title)}</h3>
-<div class="meta">{esc(dates)}</div>
+{dates_html}
 <div class="price">{esc(price) if price else "&nbsp;"}</div>
 <span class="staff-index" hidden>{esc(staff_text(c, lang))}</span>
 <a class="btn btn-ghost" href="course.html?id={c["id"]}">{esc(T[lang]["detail"])}</a>
@@ -821,13 +853,13 @@ def conf_gallery(lang):
     return button + modal
 
 def conf_ld(lang):
+    is_upcoming = (CONF.get("date") or "") >= datetime.date.today().isoformat()
     ld = {
         "@context": "https://schema.org", "@type": "MedicalEvent",
         "name": cval("title", "ru"),
         "description": ((CONF.get("seo") or {}).get("ru") or {}).get("d", ""),
         "startDate": CONF["date"] + "T08:00:00+05:00",
         "endDate": CONF["date"] + "T18:00:00+05:00",
-        "eventStatus": "https://schema.org/EventScheduled",
         "eventAttendanceMode": "https://schema.org/HybridEventAttendanceMode",
         "image": "https://doctrine.kz/assets/img/conf-banner-og.jpg",
         "inLanguage": ["ru", "kk", "en"],
@@ -845,6 +877,8 @@ def conf_ld(lang):
         "performer": [{"@type": "Person", "name": cval_s}
                       for cval_s in [(s.get("name") or {}).get("ru") for s in CONF.get("speakers", [])]],
     }
+    if is_upcoming:
+        ld["eventStatus"] = "https://schema.org/EventScheduled"
     return f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'
 
 def page_conference(lang):
@@ -892,19 +926,21 @@ def page_schedule(lang):
     t = T[lang]
     arch_count = len([c for c in COURSES if c.get("archived")])
     return (head(lang, t["seo_sched_t"], t["seo_sched_d"], "schedule.html") + header(lang, "schedule.html", "schedule.html") + f"""
-<section class="section"><div class="container">
+<section class="section"><div class="container" id="scheduleRoot">
 <h1>{esc(t["sched_h"])}</h1><p class="sub">{esc(t["sched_sub"])}</p>
 <div class="filters" role="group" aria-label="Filter">
-<button data-filter="all" class="active">{esc(t["filter_all"])}</button>
-<button data-filter="online">{esc(t["filter_online"])}</button>
-<button data-filter="offline">{esc(t["filter_offline"])}</button>
-<button data-filter="record">{esc(t["filter_record"])}</button>
-<button data-sort="new" class="active">{esc(t["sort_new"])}</button>
-<button data-sort="old">{esc(t["sort_old"])}</button>
-<input id="courseSearch" type="search" placeholder="{esc(t["search_ph"])}" aria-label="{esc(t["search_ph"])}">
+<button type="button" data-filter="all" class="active">{esc(t["filter_all"])}</button>
+<button type="button" data-filter="online">{esc(t["filter_online"])}</button>
+<button type="button" data-filter="offline">{esc(t["filter_offline"])}</button>
+<button type="button" data-filter="record">{esc(t["filter_record"])}</button>
+<button type="button" data-sort="new" class="active">{esc(t["sort_new"])}</button>
+<button type="button" data-sort="old">{esc(t["sort_old"])}</button>
+<input id="courseSearch" type="search" autocomplete="off" placeholder="{esc(t["search_ph"])}" aria-label="{esc(t["search_ph"])}">
+<button type="button" id="filterReset" class="filter-reset" hidden>{esc(t["filter_reset"])}</button>
 <span class="meta" id="courseCount"></span>
 </div>
 <div class="conf-wrap" id="confTop">{conf_block(lang, "grid")}</div>
+<div class="sched-empty" id="courseEmpty" hidden><p>{esc(t["empty_sched"])}</p><button type="button" class="btn btn-ghost" data-filter-reset>{esc(t["empty_reset"])}</button></div>
 <div class="grid-3" id="courseGrid">{course_cards(lang, skip_archived=True)}</div>
 <section class="archive-section" id="archiveSec">
 <div class="archive-head">
@@ -928,7 +964,7 @@ def page_course(lang):
     return (head(lang, t["seo_course_t"], t["seo_course_d"], "course.html") + header(lang, "schedule.html", "course.html") + f"""
 <section class="course-hero"><div class="container">
 <a href="schedule.html" class="course-back">{esc(t["back"])}</a>
-<div id="course-detail"><p>…</p></div>
+<div id="course-detail" data-src="../data/{dv('courses.json')}"><p>…</p></div>
 <p><a class="btn btn-primary" href="{FORM}" target="_blank" rel="noopener">{esc(t["enroll"])}</a>
 <a class="btn btn-ghost" href="{WA}" target="_blank" rel="noopener">WhatsApp</a></p>
 </div></section>
@@ -951,7 +987,7 @@ def page_teachers(lang):
 <h1>{esc(t["teachers_h"])}</h1><p class="sub">{esc(t["teachers_page_sub"])}</p>
 <div class="teachers-grid">{cards}</div>
 </div></section>
-<div class="t-modal" id="teacherModal" role="dialog" aria-modal="true" hidden>
+<div class="t-modal" id="teacherModal" data-src="../data/{dv('teachers.json')}" role="dialog" aria-modal="true" hidden>
 <div class="t-modal-overlay" data-close></div>
 <div class="t-modal-window">
 <button class="t-modal-close" data-close aria-label="{esc(close_l)}">×</button>
@@ -962,8 +998,8 @@ def page_teachers(lang):
 
 def page_404(lang):
     t = T[lang]
-    return (head(lang, t["seo_404_t"], t["meta_desc"], "404.html") + header(lang, "", "404.html") +
-            '<section class="section"><div class="container"><h1>404</h1><p><a href="index.html">← Home</a></p></div></section>' + footer(lang))
+    return (head(lang, t["seo_404_t"], t["meta_desc"], "404.html", noindex=True) + header(lang, "", "404.html") +
+            f'<section class="section"><div class="container"><h1>404 — {esc(t["not_found_t"])}</h1><p><a class="btn btn-ghost" href="index.html">{esc(t["back_home"])}</a></p></div></section>' + footer(lang))
 
 CAB_L = {
     "ru": {
@@ -1075,12 +1111,12 @@ def cabinet_catalog_items():
         disp = pick_display(c)
         price = (disp.get("price") or "").strip() or first_nonempty(sessions, "price")
         hours = (disp.get("hours") or "").strip() or first_nonempty(sessions, "hours")
-        d_raw = (disp.get("dates") or "").strip()
+        d_raw = "" if c.get("archived") else (disp.get("dates") or "").strip()
         d_first = d_raw.split("\n")[0] if d_raw else ""
         items.append({
             "id": c["id"],
             "title": c["title"],
-            "dates": {l: tr_dates(d_first, l) for l in LANGS},
+            "dates": {l: tr_dates(d_first, l) if d_first else "" for l in LANGS},
             "price": price,
             "hours": hours,
             "format": c.get("format") or "online",
@@ -1097,7 +1133,7 @@ def page_cabinet(lang):
     t = T[lang]
     cl = CAB_L[lang]
     baked_items = json.dumps(cabinet_catalog_items(), ensure_ascii=False).replace("</", "<\\/")
-    return (head(lang, t["seo_cab_t"], t["seo_cab_d"], "cabinet.html")
+    return (head(lang, t["seo_cab_t"], t["seo_cab_d"], "cabinet.html", noindex=True)
             + header(lang, "cabinet.html", "cabinet.html") + f"""
 <section class="section cab-sec"><div class="container" id="cabinetRoot">
 <div class="cab-head">
@@ -1256,7 +1292,7 @@ window.DOCTRINE_CABINET_ITEMS = {baked_items};
 
 def page_admin(lang):
     baked_items = json.dumps(cabinet_catalog_items(), ensure_ascii=False).replace("</", "<\\/")
-    return (head(lang, "Управление доступами к видеокурсам — Doctrine", "Панель координатора Doctrine: привязка закрытых YouTube-видео и открытие доступа врачам.", "admin.html")
+    return (head(lang, "Управление доступами к видеокурсам — Doctrine", "Панель координатора Doctrine: привязка закрытых YouTube-видео и открытие доступа врачам.", "admin.html", noindex=True)
             + header(lang, "", "admin.html") + f"""
 <section class="section adm-sec"><div class="container" id="adminRoot">
 <div class="cab-head">
@@ -1380,7 +1416,7 @@ with open(os.path.join(DOCS, "index.html"), "w", encoding="utf-8") as f:
 with open(os.path.join(DOCS, ".nojekyll"), "w") as f:
     f.write("")
 BASE = "https://doctrine.kz"
-pages = ["index.html", "schedule.html", "course.html", "teachers.html", "cabinet.html"]
+pages = ["index.html", "schedule.html", "course.html", "teachers.html"]
 if CONF:
     pages.append("conference.html")
 urls = [f"{BASE}/{l}/{p}" for l in LANGS for p in pages]

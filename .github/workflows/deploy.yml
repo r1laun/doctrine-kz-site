@@ -1,0 +1,70 @@
+name: deploy
+# Автоматический деплой docs/ на Hoster.kz (doctrine.kz) при пуше в main.
+# Коммиты от daily-sync.yml (GITHUB_TOKEN) не триггерят этот workflow повторно.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hoster-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Validate data and pages
+        run: |
+          python3 tools/validate.py
+          test -s docs/index.html
+          test -s docs/ru/index.html
+          test -s docs/kk/index.html
+          test -s docs/en/index.html
+          test -s docs/ru/schedule.html
+          test -s docs/ru/conference.html
+          test -s docs/data/courses.json
+          test -s docs/data/teachers.json
+          test -f docs/assets/css/main.css
+          echo "pre-deploy check OK: $(find docs -type f | wc -l) files"
+      - name: Check deploy secrets
+        id: deploy
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+        run: |
+          if [ -n "$FTP_HOST" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "ready=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Deploy to Hoster.kz via FTPS
+        if: steps.deploy.outputs.ready == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_HOST }}
+          username: ${{ secrets.FTP_USER }}
+          password: ${{ secrets.FTP_PASS }}
+          protocol: ftps
+          port: 21
+          timeout: 120000
+          security: loose
+          log-level: standard
+          local-dir: ./docs/
+          server-dir: /
+          dangerous-clean-slate: false
+          exclude: |
+            **/.git*
+            **/.DS_Store
+      - name: Post-deploy check
+        if: steps.deploy.outputs.ready == 'true'
+        run: |
+          sleep 10
+          curl -skL --max-time 30 https://doctrine.kz/ | grep -q "ru/" && echo "site OK" || (echo "site check FAILED"; exit 1)
+          for p in ru/schedule.html ru/conference.html ru/cabinet.html data/courses.json; do
+            code=$(curl -skL -o /dev/null -w "%{http_code}" --max-time 30 "https://doctrine.kz/$p")
+            echo "$p -> $code"
+            test "$code" = "200"
+          done

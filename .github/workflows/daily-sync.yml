@@ -1,6 +1,6 @@
 name: daily-sync
 # Автосинхронизация с Google Таблицей: каждую ночь забирает свежие CSV,
-# пересобирает сайт, пушит изменения и заливает docs/ на Hoster.kz по FTPS.
+# пересобирает сайт, валидирует данные, пушит изменения и заливает docs/ на Hoster.kz по FTPS.
 on:
   schedule:
     - cron: "0 22 * * *" # 03:00 по Алматы (UTC+5)
@@ -8,15 +8,15 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: daily-sync
+  group: hoster-deploy
   cancel-in-progress: false
 jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Download schedule CSV
@@ -26,9 +26,9 @@ jobs:
         run: |
           python3 tools/make_data.py
           python3 tools/build.py
-      - name: Sanity check
+      - name: Sanity check & validation
         run: |
-          python3 -c "import json; c=json.load(open('docs/data/courses.json')); assert len(c)>0 and sum(len(x['sessions']) for x in c)>0, 'empty data'"
+          python3 tools/validate.py
           test -s docs/index.html
           test -s docs/ru/index.html
           test -s docs/kk/index.html
@@ -40,7 +40,7 @@ jobs:
           test -f docs/assets/css/main.css
           echo "pre-deploy check OK: $(find docs -type f | wc -l) files"
       - name: Backup docs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: docs-${{ github.run_number }}
           path: docs/
@@ -50,7 +50,7 @@ jobs:
         run: |
           git config user.name "doctrine-bot"
           git config user.email "bot@doctrine.kz"
-          git add -A
+          git add _original/schedule_new.csv docs/
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "no changes, skip push"
@@ -66,9 +66,6 @@ jobs:
         run: |
           if [ -n "$FTP_HOST" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; else echo "ready=false" >> "$GITHUB_OUTPUT"; fi
       - name: Deploy to Hoster.kz via FTPS
-        # doctrine.kz отдаётся с Hoster (FTP), а не с Pages, поэтому заливка нужна
-        # при каждом запуске: иначе ручные пуши (новые страницы, баннеры, правки
-        # вёрстки) попадали бы на сайт только вместе с изменениями данных бота.
         if: steps.deploy.outputs.ready == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.6
         with:
@@ -79,12 +76,11 @@ jobs:
           port: 21
           timeout: 120000
           security: loose
-          log-level: verbose
+          log-level: standard
           local-dir: ./docs/
           server-dir: /
           # НЕ включать dangerous-clean-slate: true — иначе при обрыве заливки
           # httpdocs остается пустым (был инцидент: осталось только .cagefs).
-          # Без вайпа синк только перезаписывает файлы, сайт не ложится.
           dangerous-clean-slate: false
           exclude: |
             **/.git*
@@ -94,7 +90,7 @@ jobs:
         run: |
           sleep 10
           curl -skL --max-time 30 https://doctrine.kz/ | grep -q "ru/" && echo "site OK" || (echo "site check FAILED"; exit 1)
-          for p in ru/schedule.html ru/conference.html ru/cabinet.html; do
+          for p in ru/schedule.html ru/conference.html ru/cabinet.html data/courses.json; do
             code=$(curl -skL -o /dev/null -w "%{http_code}" --max-time 30 "https://doctrine.kz/$p")
             echo "$p -> $code"
             test "$code" = "200"

@@ -14,9 +14,10 @@ docs/                  # то, что деплоится на Pages
   data/                # courses.json, teachers.json, site.json
   sitemap.xml robots.txt index.html .nojekyll
 tools/
-  make_data.py         # CSV из Google Sheets → docs/data/*.json
-  build.py             # data + шаблоны → все HTML
-_original/             # слепок старого doctrine.kz (источник контента, не деплоится)
+  make_data.py         # _original/catalog.json + schedule_new.csv → docs/data/*.json
+  build.py             # data + шаблоны → все HTML (RU/KK/EN) + sitemap/robots
+  validate.py          # автопроверка данных и HTML перед деплоем
+_original/             # catalog.json (каталог курсов), conference.json, schedule_new.csv, teachers.csv
 ```
 
 ## Пересборка
@@ -33,11 +34,11 @@ python3 tools/build.py       # перегенерировать HTML
 python3 -m http.server --directory docs  # локальный просмотр
 ```
 
-## Автосинхронизация (каждый день)
+## Автосинхронизация и автодеплой
 
-Workflow `.github/workflows/daily-sync.yml` каждую ночь в 03:00 по Алматы:
-скачивает таблицу → `make_data.py` → `build.py` → коммит/пуш при изменениях →
-деплой `docs/` на Hoster.kz по FTPS. Ручной запуск — кнопка Run workflow.
+- `.github/workflows/deploy.yml` — при любом `push` в `main`, затрагивающем `docs/`, прогоняет `tools/validate.py` и выгружает `docs/` на Hoster.kz по FTPS (без вайпа).
+- `.github/workflows/daily-sync.yml` — каждую ночь в 03:00 по Алматы скачивает Google Таблицу → `make_data.py` → `build.py` → `validate.py` → коммит/пуш при изменениях → деплой `docs/` на Hoster.kz по FTPS.
+- `.github/workflows/rollback.yml` — ручной откат `doctrine.kz` к любому коммиту/тегу (например `backup/pre-tech-update-2026-12-02`).
 Нужны секреты репозитория: `FTP_HOST`, `FTP_USER`, `FTP_PASS`
 (отдельный FTP-аккаунт Plesk с домашней папкой `httpdocs`).
 

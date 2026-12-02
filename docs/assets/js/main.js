@@ -1,5 +1,5 @@
-// Doctrine shared JS: burger menu + schedule filters (format + search + count,
-// persisted in URL + localStorage) + footer year + lang-link query carry-over
+// Doctrine shared JS: burger menu + auto-archive + conference gallery +
+// schedule filters (URL-only, never stuck in localStorage) + footer year + lang-link query carry-over
 (function () {
   var burger = document.getElementById("burgerBtn");
   var nav = document.getElementById("nav");
@@ -95,6 +95,8 @@
   function markPastCard(card) {
     if (card.classList.contains("is-past")) return;
     card.classList.add("is-past");
+    // Strip stale schedule dates and session count badges when course moves to recording/archive
+    card.querySelectorAll(".card-dates, .badge-sessions").forEach(function (el) { el.remove(); });
     var recSt = card.getAttribute("data-record-status") || "available";
     var badges = card.querySelector(".badges");
     var btn = card.querySelector('a.btn-primary[href*="forms.gle"]');
@@ -179,14 +181,11 @@
       if (!until || until >= today) return;
       el.classList.add("is-over");
       var isKeep = el.classList.contains("conf-keep");
-      // на своей странице пометка лежит рядом с баннером, на главной/в расписании — внутри
       var note = isKeep
         ? (el.parentNode ? el.parentNode.querySelector(".conf-past-note") : null)
         : el.querySelector(".conf-past-note");
       if (note) note.style.display = "block";
-      // кнопка галереи внутри баннера (главная/расписание)
       el.querySelectorAll("[data-conf-gallery]").forEach(function (b) { b.hidden = false; });
-      // факт «Регистрация: с 8:00» после даты неактуален
       el.querySelectorAll(".conf-fact-reg").forEach(function (f) { f.style.display = "none"; });
       if (isKeep) {
         var galBtn = el.parentNode ? el.parentNode.querySelector("[data-conf-gallery]") : null;
@@ -228,7 +227,7 @@
     }
     function step(dir) { openLightbox(current + dir); }
     function closeLightbox() {
-      lightbox.hidden = true; // back to the grid, modal stays open
+      lightbox.hidden = true;
     }
 
     btns.forEach(function (b) { b.addEventListener("click", openModal); });
@@ -242,7 +241,6 @@
       lightbox.querySelector(".conf-lb-prev").addEventListener("click", function () { step(-1); });
       lightbox.querySelector(".conf-lb-next").addEventListener("click", function () { step(1); });
       lightbox.querySelector("[data-lb-close]").addEventListener("click", closeLightbox);
-      // click on the dark backdrop (not on the image/buttons) closes the lightbox
       lightbox.addEventListener("click", function (e) {
         if (e.target === lightbox) closeLightbox();
       });
@@ -257,57 +255,68 @@
       else if (lbOpen && e.key === "ArrowRight") { step(1); }
     });
   })();
-  // schedule filters
+
+  // Clean up legacy stuck localStorage schedule filter for returning visitors
+  try { localStorage.removeItem("doctrine_sched_filter"); } catch (e) { /* ignore */ }
+
+  // schedule filters (URL-only — clean visit to schedule.html always opens unfiltered)
   var fbtns = document.querySelectorAll("[data-filter]");
   var sbtns = document.querySelectorAll("[data-sort]");
   var grid = document.getElementById("courseGrid");
+  var archGridEl = document.getElementById("archiveGrid");
+  var archSecEl = document.getElementById("archiveSec");
+  var archCountEl = document.getElementById("archiveCount");
   var search = document.getElementById("courseSearch");
   var count = document.getElementById("courseCount");
-  var LS_KEY = "doctrine_sched_filter";
-  function readState() {
+  var resetBtn = document.getElementById("filterReset");
+  var emptyBox = document.getElementById("courseEmpty");
+
+  function readStateFromUrl() {
     var st = {fmt: "all", q: "", sort: "new"};
     try {
       var p = new URLSearchParams(window.location.search);
       if (p.get("fmt")) st.fmt = p.get("fmt");
       if (p.get("q")) st.q = p.get("q");
       if (p.get("sort")) st.sort = p.get("sort");
-      var ls = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
-      if (!p.get("fmt") && ls.fmt) st.fmt = ls.fmt;
-      if (!p.get("q") && ls.q) st.q = ls.q;
-      if (!p.get("sort") && ls.sort) st.sort = ls.sort;
     } catch (e) { /* ignore */ }
     return st;
   }
   function norm(s) {
-    return (s || "").toLowerCase().replace(/ё/g, "е");
+    return (s || "").toLowerCase().replace(/ё/g, "е").trim();
   }
   if (fbtns.length) {
-    var state = readState();
+    var state = readStateFromUrl();
     var activeFmt = (state.fmt === "online" || state.fmt === "offline" || state.fmt === "record") ? state.fmt : "all";
     var sortOrder = (state.sort === "old") ? "old" : "new";
-    if (search && state.q) search.value = state.q;
-    fbtns.forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-filter") === activeFmt);
-    });
-    sbtns.forEach(function (b) {
-      b.classList.toggle("active", b.getAttribute("data-sort") === sortOrder);
-    });
-    function save() {
+    if (search) search.value = state.q || "";
+
+    function syncButtons() {
+      fbtns.forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-filter") === activeFmt);
+      });
+      sbtns.forEach(function (b) {
+        b.classList.toggle("active", b.getAttribute("data-sort") === sortOrder);
+      });
+    }
+    syncButtons();
+
+    function syncUrl() {
       try {
-        localStorage.setItem(LS_KEY, JSON.stringify({fmt: activeFmt, q: search ? search.value : "", sort: sortOrder}));
         var url = new URL(window.location.href);
         if (activeFmt === "all") url.searchParams.delete("fmt");
         else url.searchParams.set("fmt", activeFmt);
-        if (search && search.value) url.searchParams.set("q", search.value);
+        var qVal = search ? search.value.trim() : "";
+        if (qVal) url.searchParams.set("q", qVal);
         else url.searchParams.delete("q");
         if (sortOrder === "new") url.searchParams.delete("sort");
         else url.searchParams.set("sort", sortOrder);
         history.replaceState(null, "", url.toString());
       } catch (e) { /* ignore */ }
     }
-    function apply(persist) {
+
+    function apply(updateUrl) {
       var q = norm(search && search.value);
-      var shown = 0, total = 0;
+      var shown = 0, total = 0, activeShown = 0, archShown = 0;
       var scope = document.getElementById("scheduleRoot") || document.querySelector("main") || document;
       scope.querySelectorAll("[data-fmt]").forEach(function (card) {
         total++;
@@ -320,42 +329,75 @@
         var okQ = !q || norm(card.textContent).indexOf(q) !== -1;
         var show = okFmt && okQ;
         card.style.display = show ? "" : "none";
-        if (show) shown++;
+        if (show) {
+          shown++;
+          if (archGridEl && archGridEl.contains(card)) archShown++;
+          else activeShown++;
+        }
       });
       if (count) count.textContent = shown + " / " + total;
-      if (persist) save();
+      if (archCountEl) archCountEl.textContent = archShown;
+      if (grid) grid.hidden = (activeShown === 0);
+      if (archSecEl) archSecEl.hidden = (archShown === 0);
+      if (emptyBox) emptyBox.hidden = (shown > 0);
+      if (resetBtn) {
+        resetBtn.hidden = (activeFmt === "all" && sortOrder === "new" && !q);
+      }
+      if (updateUrl) syncUrl();
     }
-    function tsOf(card) {
-      return card.getAttribute("data-ts") || "";
-    }
-    function applySort(persist) {
-      [grid, document.getElementById("archiveGrid")].forEach(function (targetGrid) {
-        if (!targetGrid) return;
-        var cards = Array.prototype.slice.call(targetGrid.querySelectorAll("[data-fmt]"));
-        cards.sort(function (a, b) {
-          var ta = tsOf(a), tb = tsOf(b);
+
+    function applySort(updateUrl) {
+      // Upcoming grid: "new" = nearest upcoming date FIRST (asc by data-start); "old" = farthest first
+      if (grid) {
+        var activeCards = Array.prototype.slice.call(grid.querySelectorAll("[data-fmt]"));
+        activeCards.sort(function (a, b) {
+          var ta = a.getAttribute("data-start") || a.getAttribute("data-ts") || "";
+          var tb = b.getAttribute("data-start") || b.getAttribute("data-ts") || "";
           if (!ta && !tb) return 0;
           if (!ta) return 1;
           if (!tb) return -1;
+          if (ta === tb) return 0;
+          return (sortOrder === "old") ? (ta > tb ? -1 : 1) : (ta < tb ? -1 : 1);
+        });
+        activeCards.forEach(function (c) { grid.appendChild(c); });
+      }
+      // Archive grid: "new" = most recently completed FIRST (desc by data-ts); "old" = oldest first
+      if (archGridEl) {
+        var archCards = Array.prototype.slice.call(archGridEl.querySelectorAll("[data-fmt]"));
+        archCards.sort(function (a, b) {
+          var ta = a.getAttribute("data-ts") || "";
+          var tb = b.getAttribute("data-ts") || "";
+          if (!ta && !tb) return 0;
+          if (!ta) return 1;
+          if (!tb) return -1;
+          if (ta === tb) return 0;
           return (sortOrder === "old") ? (ta < tb ? -1 : 1) : (ta > tb ? -1 : 1);
         });
-        cards.forEach(function (c) { targetGrid.appendChild(c); });
-      });
-      if (persist) save();
+        archCards.forEach(function (c) { archGridEl.appendChild(c); });
+      }
+      if (updateUrl) syncUrl();
     }
+
+    function resetFilters() {
+      activeFmt = "all";
+      sortOrder = "new";
+      if (search) search.value = "";
+      syncButtons();
+      applySort(false);
+      apply(true);
+    }
+
     fbtns.forEach(function (btn) {
       btn.addEventListener("click", function () {
-        fbtns.forEach(function (b) { b.classList.remove("active"); });
-        btn.classList.add("active");
         activeFmt = btn.getAttribute("data-filter");
+        syncButtons();
         apply(true);
       });
     });
     sbtns.forEach(function (btn) {
       btn.addEventListener("click", function () {
-        sbtns.forEach(function (b) { b.classList.remove("active"); });
-        btn.classList.add("active");
         sortOrder = btn.getAttribute("data-sort");
+        syncButtons();
         applySort(true);
       });
     });
@@ -367,8 +409,23 @@
         apply(false);
       });
     }
-    apply(false);
+    if (resetBtn) {
+      resetBtn.addEventListener("click", resetFilters);
+    }
+    document.querySelectorAll("[data-filter-reset]").forEach(function (el) {
+      el.addEventListener("click", resetFilters);
+    });
+    // Guard against browser form-value restoration on fresh visit without ?q=
+    window.addEventListener("pageshow", function () {
+      var st = readStateFromUrl();
+      if (!st.q && search && search.value) {
+        search.value = "";
+        apply(false);
+      }
+    });
+
     applySort(false);
+    apply(false);
   }
   // highlight "Cabinet" nav item when doctor is signed in
   window.updateDoctrineCabinetNav = function () {

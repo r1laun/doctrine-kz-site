@@ -12,14 +12,14 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: daily-sync
+  group: hoster-deploy
   cancel-in-progress: false
 jobs:
   redeploy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
       - name: Sanity check

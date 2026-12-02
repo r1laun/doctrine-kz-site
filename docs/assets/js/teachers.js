@@ -21,7 +21,8 @@
   }
   function data() {
     if (cache) return Promise.resolve(cache);
-    return fetch("../data/teachers.json").then(function (r) { return r.json(); }).then(function (t) {
+    var url = modal.getAttribute("data-src") || "../data/teachers.json";
+    return fetch(url).then(function (r) { return r.json(); }).then(function (t) {
       cache = t; return t;
     });
   }

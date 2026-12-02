@@ -1,0 +1,443 @@
+[
+  {
+    "id": "К001",
+    "slug": "ehokg-klapany-pod-kontrolem",
+    "title": {
+      "ru": "ЭхоКГ «Клапаны под контролем»",
+      "kk": "ЭхоКГ «Қақпақшалар бақылауда»",
+      "en": "EchoCG 'Valves under control'"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "45 000 KZT",
+    "default_hours": "10 ч. (5 ЗЕ)",
+    "default_teacher": "Халикназарова Дилафруз Муратжановна\nВрач-кардиолог высшей категории, врач ультразвуковой диагностики",
+    "default_desc": {
+      "ru": "Основы оценки клапанной патологии в ЭхоКГ:\nанатомия, нормальные значения, методика;\nГемодинамика и градиенты:\nчто важно измерять и почему;\nАортальный клапан:\nстеноз, регургитация, SVD, тромбоз, эндокардит;\nМитральный клапан:\nстеноз, регургитация, SVD, PPM, PVL;\nДисфункция искусственных клапанов:\nструктурная и неструктурная, критерии ESC/EACTS 2025, тромбоз, РРМ, эндокардит, PVL;\nКоличественная оценка:\nEOA, DVI, PISA, EROA, vena contracta, PHT и др.;\nСложные случаи и дифференциальная диагностика:\nмикс-поражения, низкий поток/низкий градиенту и др.;\nГемодинамические последствия и сопутствующие состояния:\nРНТ, ремоделирование камер, ЛП, ЛЖ;\nПрактические разборы и клинические кейсы:\nинтерактив, разбор протоколов Эхокг;",
+      "kk": "Қақпақша патологиясын ЭхоКГ арқылы бағалау негіздері:\nанатомия, қалыпты мәндер, әдістеме;\nГемодинамика және градиенттер:\nнені өлшеу маңызды және неге;\nҚолқа қақпақшасы:\nстеноз, регургитация, SVD, тромбоз, эндокардит;\nМитральды қақпақша:\nстеноз, регургитация, SVD, PPM, PVL;\nЖасанды қақпақшалар дисфункциясы:\nқұрылымдық және құрылымдық емес, ESC/EACTS 2025 критерийлері, тромбоз, PPM, эндокардит, PVL;\nСандық бағалау:\nEOA, DVI, PISA, EROA, vena contracta, PHT және т.б.;\nКүрделі жағдайлар және дифференциалды диагностика:\nаралас зақымданулар, төмен ағын/төмен градиент және т.б.;\nГемодинамикалық салдарлар және қосалқы жағдайлар:\nӨГ, камералардың ремодельденуі, СЖ, СҚ;\nТәжірибелік талдаулар және клиникалық кейстер:\nинтерактив, ЭхоКГ хаттамаларын талдау;",
+      "en": "Basics of valvular pathology assessment in echocardiography:\nanatomy, normal values, methodology;\nHemodynamics and gradients:\nwhat is important to measure and why;\nAortic valve:\nstenosis, regurgitation, SVD, thrombosis, endocarditis;\nMitral valve:\nstenosis, regurgitation, SVD, PPM, PVL;\nProsthetic valve dysfunction:\nstructural and non-structural, ESC/EACTS 2025 criteria, thrombosis, PPM, endocarditis, PVL;\nQuantitative assessment:\nEOA, DVI, PISA, EROA, vena contracta, PHT, etc.;\nComplex cases and differential diagnosis:\nmixed lesions, low flow/low gradient, etc.;\nHemodynamic consequences and associated conditions:\nPH, chamber remodeling, LA, LV;\nPractical reviews and clinical cases:\ninteractive session, analysis of echocardiography protocols;"
+    },
+    "last_known_date": "2026-11-28",
+    "keywords": [
+      "клапаны под контролем",
+      "эхокардиография. продвинутый уровень"
+    ]
+  },
+  {
+    "id": "К002",
+    "slug": "kak-chitat-holter-i-smad-chto-by-ne-oshibatsya",
+    "title": {
+      "ru": "Как читать холтер и СМАД, чтобы не ошибаться?",
+      "kk": "Холтер мен СМАД-ты қателеспей оқу",
+      "en": "How to read Holter and ABPM without mistakes"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "45 000 KZT",
+    "default_hours": "30 ч. (15 ЗЕ)",
+    "default_teacher": "Азим Саида Юсуфовна, Лещинская-Попова Инна Евгеньевна, Хахазова Карлыгаш Болатовна\nВрачи-кардиологи, специалисты по Холтеру и СМАД",
+    "default_desc": {
+      "ru": "Разберём основные показатели, суточные профили АД, нарушения ритма и проводимости, артефакты и типичные ошибки. Отдельно рассмотрим сложные клинические ситуации и особенности исследований у разных групп пациентов.\nГлавный акцент - практическая интерпретация и разбор реальных кейсов, чтобы результаты СМАД и Холтера помогали врачу принимать клинические решения.\nПрограмма курса «Как читать холтер и СМАД, чтобы не ошибаться?»:\nМодуль ABPM (СМАД). Базис\n* Назначение СМАД: показания по современным рекомендациям, подготовка пациента (режим дня, дневник, ограничения)\n* Технические моменты: выбор манжеты, частота измерений, типичные артефакты\n* «Эффект белого халата» и маскированная гипертензия\n* Что измеряет СМАД: среднесуточное, дневное и ночное АД, вариабельность, индекс времени (нагрузка давлением)\n* Алгоритм интерпретации: проверка качества записи (достаточное число измерений, наличие ночных данных), средние значения за сутки, день и ночь\n* Суточный профиль АД (dipper, non-dipper, night-peaker), значение ночного давления, вариабельности и утреннего подъёма\n* Типичные ошибки отчётов и как писать заключение, которое помогает врачу\nМодуль ABPM PRO (СМАД). Продвинутый уровень интерпретации\n* Non-dipper, over-dipper, night-peaker: клиническое значение\n* Ночная гипертензия как независимый фактор риска, связь с инсультом, гипертрофией ЛЖ, ХБП\n* Ортостатическая гипотензия при артериальной гипертонии, особенности по СМАД\n* Особые группы: пожилые (жёсткие сосуды, вариабельность), пациенты с ожирением, беременные, пациенты с ХБП и аритмиями (ограничения метода)\n* Где СМАД может «ошибаться»\nМодуль HM ECG. Холтеровское мониторирование. Базис\n* Назначение Холтера: когда он действительно нужен, а когда бесполезен\n* Программное и аппаратное обеспечение, методика проведения, подготовка пациента\n* Технические аспекты и ошибки установки (электроды, программирование), роль дневника пациента\n* Этапы анализа и формирования заключения, оценка артефактов\n* Нормы и «псевдопатология»: что не требует лечения\n* Оценка ЧСС, циркадного индекса, вариабельности сердечного ритма\n* Нарушения ритма и клинически значимые находки: экстрасистолия, паузы, ишемические изменения\n* Частые ошибки интерпретации и гипердиагностика\nМодуль HM ECG PRO. Продвинутый уровень интерпретации\n* Нарушения ритма: синусовая аритмия, брадикардия, миграция водителя ритма\n* Фибрилляция и трепетание предсердий\n* Суправентрикулярные и желудочковые аритмии: экстрасистолия, эктопические ритмы\n* Нарушения проводимости: синоатриальная и атриовентрикулярная блокады, блокады ножек пучка Гиса\n* ХМЭКГ в диагностике ишемии миокарда: безболевая ишемия, вариантная стенокардия\n* ХМЭКГ при синдроме слабости синусового узла и ВПВ\nМодуль MIX PRO\n* Разбор реальных кейсов по ХМЭКГ и СМАДу",
+      "kk": "Негізгі көрсеткіштерді, тәуліктік АҚ бейіндерін, ырғақ пен өткізгіштік бұзылыстарын, артефактарды және типтік қателіктерді талдаймыз. Күрделі клиникалық жағдайлар мен пациенттердің әртүрлі топтарындағы зерттеу ерекшеліктерін бөлек қарастырамыз.\nБасты назар - СМАД пен Холтер нәтижелері дәрігерге клиникалық шешім қабылдауға көмектесуі үшін практикалық интерпретация мен нақты кейстерді талдауға бағытталған.\n«Холтер мен СМАД-ты қателеспей оқу» курс бағдарламасы:\nABPM (СМАД) модулі. Базис\n* СМАД тағайындау: заманауи ұсынымдар бойынша көрсеткіштер, пациентті дайындау (күн тәртібі, күнделік, шектеулер)\n* Техникалық мәселелер: манжет таңдау, өлшеу жиілігі, типтік артефактар\n* «Ақ халат» эффектісі және жасырын гипертензия\n* СМАД нені өлшейді: тәуліктік орташа, күндізгі және түнгі АҚ, вариабельділік, уақыт индексі (қысым жүктемесі)\n* Интерпретация алгоритмі: жазба сапасын тексеру (өлшеулердің жеткілікті саны, түнгі деректердің болуы), тәулік, күн және түн бойынша орташа мәндер\n* АҚ тәуліктік бейіні (dipper, non-dipper, night-peaker), түнгі қысымның, вариабельділіктің және таңертеңгі көтерілудің маңызы\n* Қорытындылардағы типтік қателіктер және дәрігерге көмектесетіндей қорытынды жазу\nABPM PRO (СМАД) модулі. Интерпретацияның тереңдетілген деңгейі\n* Non-dipper, over-dipper, night-peaker: клиникалық маңызы\n* Түнгі гипертензия тәуелсіз қауіп факторы ретінде, инсультпен, СҚ гипертрофиясымен, СБЖ-мен байланысы\n* Артериялық гипертония кезіндегі ортостатикалық гипотензия, СМАД бойынша ерекшеліктері\n* Ерекше топтар: егде жастағылар (қатаң тамырлар, вариабельділік), семіздікпен ауыратын пациенттер, жүкті әйелдер, СБЖ және аритмиясы бар пациенттер (әдістің шектеулері)\n* СМАД қайда «қателесуі» мүмкін\nHM ECG модулі. Холтерлік мониторинг. Базис\n* Холтер тағайындау: ол шын мәнінде қашан қажет, ал қашан пайдасыз\n* Бағдарламалық және аппараттық қамтамасыз ету, жүргізу әдістемесі, пациентті дайындау\n* Техникалық аспектілер және орнату қателіктері (электродтар, бағдарламалау), пациент күнделігінің рөлі\n* Талдау және қорытынды қалыптастыру кезеңдері, артефактарды бағалау\n* Нормалар және «псевдопатология»: емдеуді қажет етпейтін жағдайлар\n* ЖСЖ, циркадтық индекс, жүрек ырғағының вариабельділігін бағалау\n* Ырғақ бұзылыстары және клиникалық маңызы бар нәтижелер: экстрасистолия, үзілістер, ишемиялық өзгерістер\n* Түсіндірудегі жиі қателіктер және гипердиагностика\nHM ECG PRO модулі. Интерпретацияның тереңдетілген деңгейі\n* Ырғақ бұзылыстары: синустық аритмия, брадикардия, ырғақ жүргізушісінің миграциясы\n* Жүрекшелер фибрилляциясы және дірілі\n* Суправентрикулярлық және қарыншалық аритмиялар: экстрасистолия, эктопиялық ырғақтар\n* Өткізгіштік бұзылыстары: синоатриалды және атриовентрикулярлық блокадалар, Гис шоғыры аяқшаларының блокадалары\n* Миокард ишемиясын диагностикалауда ХМЭКГ: ауырсынусыз ишемия, вариантты стенокардия\n* Синустық түйін әлсіздігі синдромы және ВПВ кезіндегі ХМЭКГ\nMIX PRO модулі\n* ХМЭКГ және СМАД бойынша нақты кейстерді талдау",
+      "en": "We analyze key parameters, 24-hour BP profiles, rhythm and conduction disorders, artifacts, and typical mistakes. Complex clinical scenarios and patient-group specific features will be examined in detail.\nThe primary focus is on practical interpretation and real clinical case discussions, ensuring that ABPM and Holter monitoring results directly support clinical decision-making.\nCourse program \"How to read Holter and ABPM without mistakes\":\nModule ABPM. Basic\n* ABPM indications according to current guidelines, patient preparation (daily routine, diary, restrictions)\n* Technical aspects: cuff sizing, measurement frequency, common artifacts\n* \"White-coat effect\" and masked hypertension\n* What ABPM measures: 24-hour mean, daytime and nighttime BP, variability, time index (pressure load)\n* Interpretation algorithm: recording quality verification (sufficient readings, nocturnal data), 24-hour, daytime, and nighttime averages\n* Circadian BP profiles (dipper, non-dipper, night-peaker), clinical value of nocturnal BP, variability, and morning surge\n* Common reporting errors and writing clinically useful conclusions\nModule ABPM PRO. Advanced interpretation\n* Non-dipper, over-dipper, night-peaker: clinical significance\n* Nocturnal hypertension as an independent risk factor: correlation with stroke, LV hypertrophy, CKD\n* Orthostatic hypotension in arterial hypertension: ABPM nuances\n* Special patient populations: elderly (arterial stiffness, variability), obesity, pregnancy, CKD, and arrhythmias (method limitations)\n* Sources of ABPM diagnostic pitfalls\nModule HM ECG. Holter ECG monitoring. Basic\n* Indications for Holter ECG: when it is indispensable vs. uninformative\n* Hardware and software, recording procedure, patient preparation\n* Technical aspects and placement pitfalls (electrodes, programming), patient diary importance\n* Stages of analysis and report generation, artifact recognition\n* Normal variants and \"pseudopathology\": findings not requiring intervention\n* Evaluation of heart rate, circadian index, and heart rate variability (HRV)\n* Arrhythmias and clinically significant findings: premature beats, pauses, ischemic changes\n* Common interpretation pitfalls and overdiagnosis\nModule HM ECG PRO. Advanced interpretation\n* Rhythm disorders: sinus arrhythmia, bradycardia, wandering atrial pacemaker\n* Atrial fibrillation and atrial flutter\n* Supraventricular and ventricular arrhythmias: premature beats, ectopic rhythms\n* Conduction abnormalities: sinoatrial and atrioventricular blocks, bundle branch blocks\n* Holter ECG in myocardial ischemia diagnosis: silent ischemia, Prinzmetal variant angina\n* Holter ECG in sick sinus syndrome and Wolff-Parkinson-White (WPW) syndrome\nModule MIX PRO\n* Real-world clinical case discussions on Holter ECG and ABPM"
+    },
+    "last_known_date": "2026-11-27",
+    "keywords": [
+      "как читать холтер и смад",
+      "холтер и смад"
+    ]
+  },
+  {
+    "id": "К003",
+    "slug": "ekg-na-kazahskom-russkom-yazykah",
+    "title": {
+      "ru": "«ЭКГ» на казахском и русском языках",
+      "kk": "«ЭКГ» қазақ және орыс тілдерінде",
+      "en": "'ECG' in Kazakh and Russian"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "100 000 KZT",
+    "default_hours": "20 ч. (10 ЗЕ)",
+    "default_teacher": "Темирбаев Алмаз Темирбаевич\nПрактикующий кардиолог, автор методики обучения ЭКГ",
+    "default_desc": {
+      "ru": "Темы вебинаров:\nНорма ЭКГ\nПонятие ЭОС\nАритмии и блокады:\nЭкстрасистолы\nЭктопические ритмы\nБлокады: СА блокада, АВ блокада, Блокада ножек пучка Гисса\nФибрилляция и трепетание предсердий, желудочков\nГипертрофия\nИшемия",
+      "kk": "Темы вебинаров:\nНорма ЭКГ\nПонятие ЭОС\nАритмии и блокады:\nЭкстрасистолы\nЭктопические ритмы\nБлокады: СА блокада, АВ блокада, Блокада ножек пучка Гисса\nФибрилляция и трепетание предсердий, желудочков\nГипертрофия\nИшемия",
+      "en": "Темы вебинаров:\nНорма ЭКГ\nПонятие ЭОС\nАритмии и блокады:\nЭкстрасистолы\nЭктопические ритмы\nБлокады: СА блокада, АВ блокада, Блокада ножек пучка Гисса\nФибрилляция и трепетание предсердий, желудочков\nГипертрофия\nИшемия"
+    },
+    "last_known_date": "2026-11-19",
+    "keywords": [
+      "экг на казахском/русском",
+      "экг на казахском",
+      "авторская методика обучения экг"
+    ]
+  },
+  {
+    "id": "К004",
+    "slug": "interval-qt-i-lekarstvennye-preparaty",
+    "title": {
+      "ru": "Интервал QT и лекарственные препараты. Знания на каждый день",
+      "kk": "QT аралығы және дәрілер. Күнделікті білім",
+      "en": "QT interval and drugs. Everyday knowledge"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "15 000 KZT",
+    "default_hours": "3 ч. (1.5 ЗЕ)",
+    "default_teacher": "Лещинская-Попова Инна Евгеньевна\nОснователь центра Doctrine, врач-кардиолог с 20-летним стажем",
+    "default_desc": {
+      "ru": "Мы обсудим начиная с определения QT; потенциала действия кардиомиоцита; поговорим о препаратах; которые могут удлинять интервал QT и приводить в жизнеугрожвющим аритмиям и внезапной смерти.",
+      "kk": "Біз QT анықтамасынан бастап талқылаймыз; кардиомиоциттің әрекет потенциалын; QT аралығын ұзартып, өмірге қауіпті аритмияларға және кенеттен өлімге әкелуі мүмкін препараттар туралы сөйлесеміз.",
+      "en": "We will discuss starting from the definition of QT; the cardiomyocyte action potential; we will talk about drugs that can prolong the QT interval and lead to life-threatening arrhythmias and sudden death."
+    },
+    "last_known_date": "2026-09-25",
+    "keywords": [
+      "интервал qt"
+    ]
+  },
+  {
+    "id": "К005",
+    "slug": "ehokg-s-nulya-dlya-vracha-klinitsista",
+    "title": {
+      "ru": "ЭхоКГ с нуля для врача-клинициста",
+      "kk": "Клиницист дәрігерге арналған ЭхоКГ нөлден",
+      "en": "EchoCG from scratch for clinicians"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "40 000 KZT",
+    "default_hours": "10 часов / 5 ЗЕ",
+    "default_teacher": "Халикназарова Дилафруз Муратжановна Врач кардиолог высшей категории. Врач ультразвуковой диагностики. Основатель клиники «Medical doctor Di», главный внештатный кардиолог Сайрамского района Туркестанской области 2014-2024",
+    "default_desc": {
+      "ru": "«Что я вообще смотрю?». Анатомия сердца на ЭхоКГ. Нормальные размеры. Систолическая функция ЛЖ. Диастолическая функция. Клапаны. Что Бывает В Практике. Как читать готовый протокол. Как «переводить» протокол на язык клинициста. Клинические кейсы\n3 дня вебинаров.",
+      "kk": "«Мен жалпы нені қарап тұрмын?». ЭхоКГ-да жүрек анатомиясы. Қалыпты өлшемдер. СҚ систолалық функциясы. Диастолалық функция. Қақпақшалар. Практикада не кездеседі. Дайын хаттаманы қалай оқу керек. Хаттаманы клиницист тіліне қалай «аудару» керек. Клиникалық кейстер\n3 күн вебинар.",
+      "en": "\"What am I actually looking at?\". Cardiac anatomy on echocardiography. Normal dimensions. LV systolic function. Diastolic function. Valves. What is encountered in practice. How to read a completed report. How to \"translate\" the report into clinician language. Clinical cases\n3 days of webinars."
+    },
+    "last_known_date": "2026-07-18",
+    "keywords": [
+      "эхокг с нуля"
+    ]
+  },
+  {
+    "id": "К006",
+    "slug": "osobennosti-holterovskogo-monitorirovaniya-u-patsientov-s-eks",
+    "title": {
+      "ru": "Особенности Холтеровского мониторирования у пациентов с ЭКС",
+      "kk": "ЭКС бар пациенттерде холтерлік мониторинг ерекшеліктері",
+      "en": "Holter monitoring in patients with pacemakers"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "30 000 KZT",
+    "default_hours": "6 ч. (3 ЗЕ)",
+    "default_teacher": "Алиева Гузель Рахматовна\nВрач-кардиолог высшей категории, специалист по функциональной диагностике и ЭКС",
+    "default_desc": {
+      "ru": "На данном курсе вы узнаете: Какие устройства встречаются в практике врач ФД. Основы работы кардиостимулятора и тайминг. Виды нарушений в работе кардиостимултора. Основные алгоритмы в работе ЭКС. Ограничения холтеровского мониторирования для оценки работы ЭКС.",
+      "kk": "На данном курсе вы узнаете: Какие устройства встречаются в практике врач ФД. Основы работы кардиостимулятора и тайминг. Виды нарушений в работе кардиостимултора. Основные алгоритмы в работе ЭКС. Ограничения холтеровского мониторирования для оценки работы ЭКС.",
+      "en": "На данном курсе вы узнаете: Какие устройства встречаются в практике врач ФД. Основы работы кардиостимулятора и тайминг. Виды нарушений в работе кардиостимултора. Основные алгоритмы в работе ЭКС. Ограничения холтеровского мониторирования для оценки работы ЭКС."
+    },
+    "last_known_date": "2026-10-30",
+    "keywords": [
+      "пациентов с экс"
+    ]
+  },
+  {
+    "id": "К007",
+    "slug": "branch-iskusstvo-slyshat-shepot",
+    "title": {
+      "ru": "Бранч: «Искусство слышать шепот»",
+      "kk": "Бранч: «Сыбырды есту өнері»",
+      "en": "Brunch: The Art of Hearing a Whisper"
+    },
+    "format": "offline",
+    "can_record": false,
+    "record_status": "brunch",
+    "default_price": "10 000 KZT",
+    "default_hours": "",
+    "default_teacher": "Зубова Аркадия Кирилловна Нуриден Нуралы Арсенулы Лещинская-Попова Инна Евгеньевна Лещинская Елена Евгеньевна",
+    "default_desc": {
+      "ru": "Очно",
+      "kk": "Офлайн",
+      "en": "In-person"
+    },
+    "last_known_date": "2026-06-07",
+    "keywords": [
+      "бранч"
+    ]
+  },
+  {
+    "id": "К008",
+    "slug": "kardioonkologiya",
+    "title": {
+      "ru": "Кардиоонкология",
+      "kk": "Кардиоонкология",
+      "en": "Cardio-oncology"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "50 000 KZT",
+    "default_hours": "9 ч. (4.5 ЗЕ)",
+    "default_teacher": "Фурман Мария Васильевна\nВрач-кардиолог, кандидат медицинских наук, специалист по кардиоонкологии",
+    "default_desc": {
+      "ru": "На данном курсе вы узнаете: Методы лечения злокачественных новообразований и возможные сердечно-сосудистые осложнения; прогнозирование риска; тромбоэмболические осложнения и их терапии; особенности межлекарственного взаимодействия в кардиоонкологии; наблюдение за пациентами до-, во время и после завершения противоопухолевой терапии.",
+      "kk": "Бұл курста сіз білесіз: Қатерлі ісіктерді емдеу әдістері және мүмкін болатын жүрек-қан тамырлары асқынулары; қауіпті болжау; тромбоэмболиялық асқынулар және оларды емдеу; кардиоонкологиядағы дәрілердің өзара әрекеттесу ерекшеліктері; ісікке қарсы ем басталғанға дейін, ем кезінде және ем аяқталғаннан кейін пациенттерді бақылау.",
+      "en": "In this course you will learn: Treatment methods for malignant neoplasms and potential cardiovascular complications; risk prognostication; thromboembolic complications and their management; specifics of drug–drug interactions in cardio-oncology; follow-up of patients before, during, and after completion of anticancer therapy."
+    },
+    "last_known_date": "2026-10-23",
+    "keywords": [
+      "кардиоонкология"
+    ]
+  },
+  {
+    "id": "К009",
+    "slug": "nagruzochnoe-testirovanie-v-kardiologii",
+    "title": {
+      "ru": "Нагрузочное тестирование в кардиологии: от показаний к клиническим решениям",
+      "kk": "Кардиологиядағы жүктемелік тестілеу",
+      "en": "Stress testing in cardiology: from indications to decisions"
+    },
+    "format": "online",
+    "can_record": false,
+    "record_status": "stress_test",
+    "default_price": "30 000 KZT",
+    "default_hours": "",
+    "default_teacher": "Жалимбетова Жанна Нуржановна Врач кардиолог, магистр медицины, заведующий отделением функциональной диагностики Национальный центр спортивной медицины и реабилитации",
+    "default_desc": {
+      "ru": "Два вечера практики для врачей, которые направляют пациентов на нагрузочные тесты или хотят начать их проводить, но сомневаются и боятся ошибок. Разберём, кому тест действительно нужен, как безопасно его выполнять и когда результат реально меняет тактику лечения.\nПрактическая ценность:\n* Когда нагрузочный тест меняет тактику - и когда нет\n* Реальные клинические кейсы без «учебной идеализации»\n* Заключение, которое приводит к решению, а не к вопросам\n* ВЭМ vs тредмил без путаницы: точность, переносимость, управляемость нагрузки и выбор метода под пациента\n* Безопасность и уверенность: показания, противопоказания, критерии остановки - чтобы начать проводить тест без страха\nДля кого:\nКардиологи, терапевты, врачи функциональной диагностики -\n* кто направляет пациентов «на автомате» и хочет делать это обоснованно\n* кто хочет начать проводить тесты, но откладывает из-за неуверенности\nРезультат:\nВы начнёте направлять пациентов точно по показаниям и, при необходимости, сможете уверенно и безопасно проводить нагрузочные тесты в своей практике.",
+      "kk": "Жүктемелік тесттерге пациенттерді жолдайтын немесе оларды өзі жасап бастағысы келетін, бірақ қателесуден қорқып, сенімсіздік танытатын дәрігерлерге арналған екі кештік практика. Тест кімге шын мәнінде қажет, оны қалай қауіпсіз орындау керек және нәтиже емдеу тактикасын қашан нақты өзгертетінін талдаймыз.\nПрактикалық құндылығы:\n* Жүктемелік тест тактиканы қашан өзгертеді - және қашан өзгертпейді\n* «Оқулықтық» көркемдеусіз нақты клиникалық кейстер\n* Сұрақтарға емес, шешімге алып келетін қорытынды\n* ВЭМ мен тредмилді шатастырмай: дәлдігі, көтерімділігі, жүктемені басқару және пациентке қарай әдісті таңдау\n* Қауіпсіздік пен сенімділік: көрсеткіштер, қарсы көрсеткіштер, тоқтату критерийлері - тесті қорқынышсыз бастау үшін\nКімге арналған:\nКардиологтар, терапевтер, функционалдық диагностика дәрігерлері -\n* пациенттерді «автоматты түрде» жолдайтын және оны негізді түрде жасағысы келетіндер\n* тест жасауды бастағысы келіп, сенімсіздіктен кейінге қалдырып жүргендер\nНәтиже:\nСіз пациенттерді нақты көрсеткіштер бойынша жолдай бастайсыз және қажет болған жағдайда өз практикаңызда жүктемелік тесттерді сенімді әрі қауіпсіз жүргізе аласыз.",
+      "en": "Two evenings of hands-on training for physicians who refer patients for exercise stress testing or want to start performing them but hesitate and fear mistakes. We will cover who truly needs the test, how to perform it safely, and when the result actually changes treatment strategy.\nPractical value:\n* When exercise testing changes management - and when it does not\n* Real clinical cases without textbook idealization\n* A report that leads to a decision, not to questions\n* Bicycle ergometry vs treadmill without confusion: accuracy, tolerability, workload control and test selection for each patient\n* Safety and confidence: indications, contraindications, termination criteria - so you can start testing without fear\nWho it is for:\nCardiologists, internists, functional diagnostics physicians -\n* who refer patients on autopilot and want to do it with justification\n* who want to start performing tests but postpone due to uncertainty\nOutcome:\nYou will start referring patients strictly by indications and, when needed, will be able to perform exercise tests in your practice confidently and safely."
+    },
+    "last_known_date": "2026-05-21",
+    "keywords": [
+      "нагрузочное тестирование",
+      "нагрузчное тестирование",
+      "нагрузочн"
+    ]
+  },
+  {
+    "id": "К010",
+    "slug": "psihotropnye-preparaty-v-kardiologii",
+    "title": {
+      "ru": "Психотропные препараты в кардиологии: где заканчивается помощь и начинается риск?",
+      "kk": "Кардиологиядағы психотроптық дәрілер",
+      "en": "Psychotropic drugs in cardiology"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "10 000 KZT",
+    "default_hours": "6 часов / 3 ЗЕ",
+    "default_teacher": "Лещинская-Попова Инна Евгеньевна Врач-кардиолог, магистр медицинских наук, основатель центра Doctrine, педагог с почти 20 летним стажем, обладатель Курмет Грамотасы МЗРК (2016 г), врач-блогер",
+    "default_desc": {
+      "ru": "Влияние психотропных препаратов на сердечно-сосудистую систему в работе врача общей практики и кардиолога\nОсновные кардиальные эффекты антидепрессантов, антипсихотиков и нормотимиков: изменения ЧСС и АД, удлинение интервала QT, нарушения ритма и проводимости, лекарственные взаимодействия\nРазбор типичных клинических ситуаций: тревога, депрессия, фибрилляция предсердий, ХСН, полипрагмазия.\nВебинар ориентирован на ежедневную клиническую практику и помогает снизить риск осложнений при ведении пациентов с психоэмоциональными расстройствами и сердечно-сосудистой патологией",
+      "kk": "Жалпы практика дәрігері мен кардиолог жұмысында психотропты препараттардың жүрек-қан тамыр жүйесіне әсері\nАнтидепрессанттар, антипсихотиктер мен нормотимиктердің негізгі кардиальды әсерлері: ЖСЖ мен АҚ өзгерістері, QT аралығының ұзаруы, ырғақ пен өткізгіштік бұзылыстары, дәрілік өзара әрекеттесулер\nТиптік клиникалық жағдайларды талдау: үрей, депрессия, жүрекшелер фибрилляциясы, СЖЖ, полипрагмазия.\nВебинар күнделікті клиникалық практикаға бағытталған және психоэмоционалдық бұзылыстары мен жүрек-қан тамыр патологиясы бар пациенттерді жүргізуде асқыну қаупін азайтуға көмектеседі",
+      "en": "Impact of psychotropic drugs on the cardiovascular system in the practice of general practitioners and cardiologists\nKey cardiac effects of antidepressants, antipsychotics and mood stabilizers: changes in HR and BP, QT interval prolongation, rhythm and conduction disorders, drug interactions\nAnalysis of typical clinical scenarios: anxiety, depression, atrial fibrillation, HF, polypharmacy.\nThe webinar is focused on everyday clinical practice and helps reduce the risk of complications in managing patients with psychoemotional disorders and cardiovascular disease"
+    },
+    "last_known_date": "2026-05-29",
+    "keywords": [
+      "психотропные препараты"
+    ]
+  },
+  {
+    "id": "К011",
+    "slug": "spirografiya-v-klinicheskoi-praktike",
+    "title": {
+      "ru": "Спирография в клинической практике: интерпретация без ошибок",
+      "kk": "Спирография клиникалық практикада: қателеспей түсіндіру",
+      "en": "Spirometry in clinical practice: interpretation without errors"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "12 000 KZT",
+    "default_hours": "",
+    "default_teacher": "Зурдунова Индира Курванжановна Врач аллерголог пульмонолог иммунолог. Член EAACI, ERS, РААКИ, ассоциации пульмонологов Казахстана.",
+    "default_desc": {
+      "ru": "Что на самом деле измеряет спирография\nПоток vs объём\nОграничения метода\nПодготовка пациента и качество исследования\nКритерии приемлемости и воспроизводимости\nОшибки пациента и оператора\nОсновные показатели:\nVC,FVC, FEV1, FEV1/FVC\nLLN vs %\nТипы вентиляционных нарушений\nОбструктивный\nРестриктивный\nСмешанный\nКлинические примеры\nНорма ≠ здоров\n«Пограничные» случаи\nСпирография без симптомов и симптомы без спирографии\nПоказания к бодиплетизмографии\nКлиническая спирография: дифференциальная диагностика и сложные случаи\nАлгоритм интерпретации спирографии в реальной практике\nШаг за шагом\nСвязь с клиникой\nКогда пересдавать,\nРазбор клинических кейсов\nРеальные протоколы\nВопросы от участников",
+      "kk": "Спирография шын мәнінде нені өлшейді\nАғын vs көлем\nӘдістің шектеулері\nПациентті дайындау және зерттеу сапасы\nЖарамдылық және қайталанғыштық критерийлері\nПациент пен оператор қателіктері\nНегізгі көрсеткіштер:\nVC, FVC, FEV1, FEV1/FVC\nLLN vs %\nВентиляциялық бұзылыстар түрлері\nОбструктивті\nРестриктивті\nАралас\nКлиникалық мысалдар\nНорма ≠ сау дегенді білдірмейді\n«Шекаралық» жағдайлар\nСимптомсыз спирография және спирографиясыз симптомдар\nБодиплетизмографияға көрсеткіштер\nКлиникалық спирография: дифференциалдық диагностика және күрделі жағдайлар\nНақты практикада спирографияны түсіндіру алгоритмі\nҚадам-қадаммен\nКлиникамен байланыс\nҚашан қайта тапсыру керек,\nКлиникалық кейстерді талдау\nНақты хаттамалар\nҚатысушылар сұрақтары",
+      "en": "What spirometry actually measures\nFlow vs volume\nLimitations of the method\nPatient preparation and study quality\nAcceptability and repeatability criteria\nPatient and operator errors\nKey parameters:\nVC, FVC, FEV1, FEV1/FVC\nLLN vs %\nTypes of ventilatory disorders\nObstructive\nRestrictive\nMixed\nClinical examples\nNormal ≠ healthy\nBorderline cases\nSpirometry without symptoms and symptoms without spirometry\nIndications for body plethysmography\nClinical spirometry: differential diagnosis and complex cases\nAlgorithm for interpreting spirometry in real practice\nStep by step\nCorrelation with clinical findings\nWhen to repeat,\nAnalysis of clinical cases\nReal protocols\nQuestions from participants"
+    },
+    "last_known_date": "2026-03-31",
+    "keywords": [
+      "спирография"
+    ]
+  },
+  {
+    "id": "К012",
+    "slug": "funktsionalnaya-diagnostika-24-7",
+    "title": {
+      "ru": "Функциональная диагностика 24/7: клинические нюансы Холтера и СМАДа",
+      "kk": "Функционалдық диагностика 24/7: Холтер мен СМАД-тың клиникалық қыр-сыры",
+      "en": "Functional diagnostics 24/7: clinical nuances of Holter and ABPM"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "16 000 KZT",
+    "default_hours": "16 часов / 8 ЗЕ",
+    "default_teacher": "Азим Саида Юсуфовна, Лещинская-Попова Инна Евгеньевна, Хахазова Карлыгаш Болатовна\nВрачи-кардиологи, специалисты по Холтеру и СМАД",
+    "default_desc": {
+      "ru": "Когда Холтер действительно нужен, а когда он бесполезен\nТехнические аспекты, которые влияют на результат (электроды, артефакты, дневник пациента)\nНормы и «псевдопатология»: что не требует лечения\nКлинически значимые находки:\nэкстрасистолия\nпаузы\nишемические изменения\nЧастые ошибки интерпретации и гипердиагностика\nПоказания к СМАД по современным рекомендациям\n«Эффект белого халата» и маскированная гипертензия\nСуточный профиль АД: dipper, non-dipper, night-peaker\nЗначение ночного давления и утреннего подъёма\nТипичные ошибки отчётов и их клинические последствия\nЧто писать в заключении, чтобы оно помогало врачу, а не пугало пациента\nЧастые диагностические ловушки\nКогда функциональная диагностика «врёт»\nРазбор реальных клинических кейсов",
+      "kk": "Холтер шын мәнінде қашан қажет, ал қашан пайдасыз\nНәтижеге әсер ететін техникалық аспектілер (электродтар, артефактілер, пациент күнделігі)\nНорма және «псевдопатология»: нені емдеу қажет емес\nКлиникалық маңызды табылғылар:\nэкстрасистолия\nүзілістер\nишемиялық өзгерістер\nТүсіндірудегі жиі қателіктер және артық диагностика\nЗаманауи ұсынымдар бойынша СМАД-қа көрсеткіштер\n«Ақ халат эффектісі» және маскирленген гипертензия\nТәуліктік АҚ бейіні: dipper, non-dipper, night-peaker\nТүнгі қысым мен таңертеңгі көтерілудің маңызы\nҚорытындылардағы типтік қателіктер және олардың клиникалық салдары\nДәрігерге көмектесіп, пациентті қорқытпау үшін қорытындыға не жазу керек\nЖиі кездесетін диагностикалық тұзақтар\nФункционалдық диагностика қашан «өтірік айтады»\nНақты клиникалық кейстерді талдау",
+      "en": "When Holter is truly needed, and when it is useless\nTechnical aspects affecting the result (electrodes, artifacts, patient diary)\nNormal findings and pseudopathology: what does not require treatment\nClinically significant findings:\nextrasystoles\npauses\nischemic changes\nCommon interpretation errors and overdiagnosis\nIndications for ABPM according to current guidelines\nWhite-coat effect and masked hypertension\n24-hour BP profile: dipper, non-dipper, night-peaker\nSignificance of nocturnal pressure and morning surge\nTypical reporting errors and their clinical consequences\nWhat to write in the conclusion to help the physician, not frighten the patient\nCommon diagnostic pitfalls\nWhen functional diagnostics is misleading\nAnalysis of real clinical cases"
+    },
+    "last_known_date": "2026-03-19",
+    "keywords": [
+      "функциональная диагностика 24/7"
+    ]
+  },
+  {
+    "id": "К013",
+    "slug": "shkola-aktivnogo-mozga",
+    "title": {
+      "ru": "Школа активного мозга (Для врачей и вдумчивых пациентов)",
+      "kk": "Белсенді ми мектебі",
+      "en": "Active Brain School"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "12 000 KZT",
+    "default_hours": "12 часов / 6 ЗЕ",
+    "default_teacher": "Лещинская Елена Евгеньевна - нейрологопед, дефектолог, специалист по сенсорной интеграции. Педагог высшей категории. Кандидат в магистры психологии Маринчак Андрей Сергеевич психолог, специалист по АФК и сенсорной интеграции",
+    "default_desc": {
+      "ru": "Топография нейроактивации: на какие структуры мы воздействуем\nКлассификация упражнений: «Что и для чего лучше?»\nТехники для практического применения\nИнтеграция нейротехник в клиническую практику\n«Золотой стандарт» домашней тренировки",
+      "kk": "Нейроактивация топографиясы: қандай құрылымдарға әсер етеміз\nЖаттығулар жіктемесі: «Не және не үшін жақсы?»\nПрактикада қолдануға арналған техникалар\nНейротехникаларды клиникалық практикаға интеграциялау\nҮй жаттығуының «алтын стандарты»",
+      "en": "Topography of neuroactivation: which structures we target\nClassification of exercises: what works best and for what purpose\nTechniques for practical use\nIntegration of neurotechniques into clinical practice\nThe gold standard of home training"
+    },
+    "last_known_date": "2026-03-13",
+    "keywords": [
+      "школа активного мозга"
+    ]
+  },
+  {
+    "id": "К014",
+    "slug": "slozhnye-vps-prostym-yazykom",
+    "title": {
+      "ru": "Сложные ВПС простым языком: что должен знать каждый врач",
+      "kk": "Күрделі туа біткен жүрек ақаулары қарапайым тілмен",
+      "en": "Complex CHD in simple terms"
+    },
+    "format": "offline",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "20 000 KZT",
+    "default_hours": "18 часов / 9 ЗЕ",
+    "default_teacher": "Жұбаныш Назгүл Сағынқызы Детский кардиолог ЦПиДКХ",
+    "default_desc": {
+      "ru": "Кровообращение плода и новорожденного ребенка. Эмбриология\nВрожденные пороки сердца. Физикальная оценка на предмет ВПС. Дифференциальный диагноз при ВПС. Классификация.\nПатофизиология, тактика введение детей с дуктус-независимыми ВПС\nКритические пороки сердца, дуктус-зависимые пороки, патофизиология, тактика введение детей\nЕдинственный желудочек сердца\nАномалии внутригрудного расположения сердца\nАномалии развития коронарных артерий",
+      "kk": "Ұрық пен жаңа туған нәрестенің қанайналымы. Эмбриология\nТуа біткен жүрек ақаулары. ТЖА-ға физикалдық бағалау. ТЖА кезіндегі дифференциалдық диагноз. Жіктеме.\nДуктусқа тәуелсіз ТЖА-сы бар балалардың патофизиологиясы, жүргізу тактикасы\nСыни жүрек ақаулары, дуктусқа тәуелді ақаулар, патофизиология, балаларды жүргізу тактикасы\nЖүректің жалғыз қарыншасы\nЖүректің кеуде ішінде орналасу аномалиялары\nКоронарлық артериялар дамуының аномалиялары",
+      "en": "Fetal and neonatal circulation. Embryology\nCongenital heart disease. Physical assessment for CHD. Differential diagnosis in CHD. Classification.\nPathophysiology and management of children with ductus-independent CHD\nCritical heart defects, ductus-dependent defects, pathophysiology, management of children\nSingle ventricle\nAnomalies of intrathoracic cardiac position\nCoronary artery development anomalies"
+    },
+    "last_known_date": "",
+    "keywords": [
+      "сложные впс"
+    ]
+  },
+  {
+    "id": "К015",
+    "slug": "varikoz-i-beremennost",
+    "title": {
+      "ru": "Варикоз и беременность: что важно знать будущей маме?",
+      "kk": "Варикоз және жүктілік: болашақ ана нені білуі керек?",
+      "en": "Varicose veins and pregnancy: what every expectant mother should know"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "15 000 KZT",
+    "default_hours": "",
+    "default_teacher": "Азимбаев Галимжан Сайдуллаевич\nСосудистый хирург, основатель клиники ARTVEN",
+    "default_desc": {
+      "ru": "Темы курса: Почему варикоз не так безобиден, как кажется;\nКак заподозрить варикоз у себя и что делать;\nКак помочь себе во время беременности при варикозе;\nКакие тревожные признаки есть;\nИ многое другое.",
+      "kk": "Темы курса: Почему варикоз не так безобиден, как кажется;\nКак заподозрить варикоз у себя и что делать;\nКак помочь себе во время беременности при варикозе;\nКакие тревожные признаки есть;\nИ многое другое.",
+      "en": "Темы курса: Почему варикоз не так безобиден, как кажется;\nКак заподозрить варикоз у себя и что делать;\nКак помочь себе во время беременности при варикозе;\nКакие тревожные признаки есть;\nИ многое другое."
+    },
+    "last_known_date": "2026-11-26",
+    "keywords": [
+      "варикоз"
+    ]
+  },
+  {
+    "id": "К016",
+    "slug": "gipertenzivnye-rasstroistva-i-dr-vo-vremya-beremennosti",
+    "title": {
+      "ru": "Гипертензивные расстройства и др. во время беременности",
+      "kk": "Жүктілік кезіндегі гипертензиялық бұзылыстар",
+      "en": "Hypertensive disorders in pregnancy"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "20 000 KZT",
+    "default_hours": "3 ч. (1.5 ЗЕ)",
+    "default_teacher": "Лещинская-Попова Инна Евгеньевна\nОснователь центра Doctrine, врач-кардиолог с 20-летним стажем",
+    "default_desc": {
+      "ru": "АГ при беременности: диагностика и классификация;\nХроническая и гестационная АГ, преэклампсия;\nПризнаки тяжёлого состояния;\nКогда начинать лечение и чем;\nПрофилактика преэклампсии и АСК;\nПослеродовой период и терапия при ГВ;\nПрактические клинические алгоритмы;\nПоговорим о влиянии беременности на АД;\nО разных формах АГ;\nПрофилактика преэклампсии и кому назначать АСК\nПослеродовой период. Какие препараты можно на ГВ;\nИ многое другое",
+      "kk": "Жүктілік кезіндегі АГ: диагностика және жіктеме;\nСозылмалы және гестациялық АГ, преэклампсия;\nАуыр жағдай белгілері;\nЕмді қашан және немен бастау керек;\nПреэклампсияның алдын алу және АСҚ;\nБосанғаннан кейінгі кезең және ЕБ кезіндегі ем;\nТәжірибелік клиникалық алгоритмдер;\nЖүктіліктің АҚ-ға әсері туралы сөйлесеміз;\nАГ-ның әртүрлі түрлері туралы;\nПреэклампсияның алдын алу және АСҚ-ны кімге тағайындау керек\nБосанғаннан кейінгі кезең. ЕБ кезінде қандай препараттарды қолдануға болады;\nЖәне тағы басқалар",
+      "en": "Hypertension in pregnancy: diagnosis and classification;\nChronic and gestational hypertension, preeclampsia;\nSigns of severe condition;\nWhen to start treatment and with what;\nPreeclampsia prevention and ASA;\nPostpartum period and therapy during breastfeeding;\nPractical clinical algorithms;\nWe will talk about the effect of pregnancy on BP;\nAbout different forms of hypertension;\nPreeclampsia prevention and who should receive ASA\nPostpartum period. Which drugs can be used during breastfeeding;\nAnd much more"
+    },
+    "last_known_date": "2026-09-22",
+    "keywords": [
+      "гипертензивные расстройства"
+    ]
+  },
+  {
+    "id": "К018",
+    "slug": "serdechno-sosudistoe-zdorove-zhenschiny",
+    "title": {
+      "ru": "Сердечно-сосудистое здоровье женщины",
+      "kk": "Әйелдің жүрек-қан тамырлары денсаулығы",
+      "en": "Women's cardiovascular health"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "30 000 KZT",
+    "default_hours": "6 ч. (3 ЗЕ)",
+    "default_teacher": "Лещинская-Попова Инна Евгеньевна\nОснователь центра Doctrine, врач-кардиолог с 20-летним стажем",
+    "default_desc": {
+      "ru": "Отличия сердечно -сосудистой системы женщины\nКакие риски возникают у женщины в разные периоды жизни со стороны сердечно-сосудистой системы\nОтдельно разберем беременость со стороны кардиологии\nПовышение давления во время беременности и преэклампсия\nКонтрацепция и сердечно- сосудистые риски\nИзменения сердца и сосудов во время менопаузы\nДислипидемия и атеросклероз\nБаланс между гормон- заместительной терапией и здоровьем сердца\nОсобенности ИБС у женщин\nОбследования и профилактика",
+      "kk": "Әйелдің жүрек-қан тамырлар жүйесінің ерекшеліктері\nӘйелде өмірінің әртүрлі кезеңдерінде жүрек-қан тамырлар жүйесі тарапынан қандай қауіптер пайда болады\nЖүктілікті кардиология тұрғысынан жеке қарастырамыз\nЖүктілік кезінде қысымның көтерілуі және преэклампсия\nКонтрацепция және жүрек-қан тамырлары қауіптері\nМенопауза кезінде жүрек пен тамырлардың өзгеруі\nДислипидемия және атеросклероз\nГормон алмастыру емі мен жүрек денсаулығы арасындағы теңгерім\nӘйелдердегі ЖИА ерекшеліктері\nТексеру және алдын алу",
+      "en": "Differences in the female cardiovascular system\nWhat cardiovascular risks arise in women at different stages of life\nPregnancy from a cardiology perspective — a separate analysis\nBlood pressure elevation during pregnancy and preeclampsia\nContraception and cardiovascular risks\nCardiac and vascular changes during menopause\nDyslipidemia and atherosclerosis\nBalancing hormone replacement therapy and heart health\nSpecific features of IHD in women\nEvaluation and prevention"
+    },
+    "last_known_date": "2026-10-01",
+    "keywords": [
+      "сердечно-сосудистое здоровье женщины",
+      "здоровье женщины"
+    ]
+  },
+  {
+    "id": "К019",
+    "slug": "ekstrennaya-ekg",
+    "title": {
+      "ru": "Экстренная ЭКГ",
+      "kk": "Шұғыл ЭКГ",
+      "en": "Emergency ECG"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "15 000 KZT",
+    "default_hours": "4 ч. (2 ЗЕ)",
+    "default_teacher": "Темирбаев Алмаз Темирбаевич\nПрактикующий кардиолог, автор методики обучения ЭКГ",
+    "default_desc": {
+      "ru": "",
+      "kk": "",
+      "en": ""
+    },
+    "last_known_date": "",
+    "keywords": [
+      "экстренная экг",
+      "шұғыл экг",
+      "emergency ecg"
+    ]
+  }
+]

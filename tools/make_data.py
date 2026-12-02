@@ -1,9 +1,17 @@
-"""Build docs/data/*.json from original Google Sheets CSVs + Google Form course list.
+"""Build docs/data/*.json from _original/catalog.json + Google Sheets schedule_new.csv + teachers.csv.
 Run: python3 tools/make_data.py
 """
-import csv, json, re, os, sys
+import csv
+import datetime
+import difflib
+import hashlib
+import json
+import os
+import re
+import sys
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from i18n_data import DESC_TR, TITLES, FRAGS, TEACH, SESSION_TITLE_TR
+from i18n_data import DESC_TR, TEACH
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ORIG = os.path.join(ROOT, "_original")
@@ -14,52 +22,100 @@ FORM_URL = "https://forms.gle/w3KRJmSDwuwjDRKx6"
 WHATSAPP = "https://wa.me/77770357345"
 INSTAGRAM = "https://www.instagram.com/doctrine_centre"
 
-def rows(f):
-    with open(os.path.join(ORIG, f), encoding="utf-8-sig") as fh:
-        return list(csv.DictReader(fh))
+BIDI_RE = re.compile(r"[\u200e\u200f\ufeff]")
+DATE_RE = re.compile(r"(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{2,4})")
+ISO_DATE_RE = re.compile(r"\b(20\d{2})-(\d{2})-(\d{2})\b")
+
+NA_VALUES = {
+    "", "не указано", "н/д", "n/a", "n/e", "n\\e", "na", "ne",
+    "-", "—", "–", "tbd", "none", "null"
+}
+
+
+def strip_bidi(v):
+    return BIDI_RE.sub("", str(v or ""))
+
 
 def clean(v):
-    return re.sub(r"\s+", " ", str(v or "").replace("—", "-").replace("–", "-")).strip()
+    s = strip_bidi(v).replace("—", "-").replace("–", "-")
+    return re.sub(r"\s+", " ", s).strip()
+
 
 def clean_ml(v):
-    lines = [re.sub(r"[ \t]+", " ", str(ln)).strip()
-             for str_ln in str(v or "").replace("—", "-").replace("–", "-").split("\n") for ln in [str_ln]]
+    raw = strip_bidi(v).replace("—", "-").replace("–", "-")
+    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in raw.split("\n")]
     return "\n".join(ln for ln in lines if ln)
 
-def norm_title(v):
-    return clean(v).lower().replace("ё", "е")
 
-DATE_RE = re.compile(r"(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{2,4})")
+def is_na(v):
+    return clean(v).lower() in NA_VALUES
+
+
+def na(v):
+    c = clean(v)
+    return "" if c.lower() in NA_VALUES else c
+
+
+def na_ml(v):
+    c = clean_ml(v)
+    return "" if c.lower() in NA_VALUES else c
+
+
+def norm_title(v):
+    s = clean(v).lower().replace("ё", "е")
+    s = re.sub(r'[«»"“”\'`]', "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def norm_price(v):
+    t = na(v)
+    if not t:
+        return ""
+    t = re.sub(r"(\d)\s*KZT", r"\1 KZT", t, flags=re.I)
+    m = re.match(r"^(\d{1,3})\.(\d{3})$", t)
+    if m:
+        return f"{m.group(1)} {m.group(2)} KZT"
+    if re.match(r"^[\d\s]+$", t):
+        return re.sub(r"\s+", " ", t).strip() + " KZT"
+    return t
+
 
 def parse_dates(v):
-    """All dd.mm.yyyy dates found in a schedule cell -> sorted [(y,m,d)]."""
+    """Extract sorted [(y, m, d)] from dd.mm.yyyy or yyyy-mm-dd strings."""
     out = []
-    for d, m, y in DATE_RE.findall(str(v or "")):
-        y = int(y)
-        if y < 100:
-            y += 2000
+    s = str(v or "")
+    for y, m, d in ISO_DATE_RE.findall(s):
         try:
-            out.append((y, int(m), int(d)))
+            dt = datetime.date(int(y), int(m), int(d))
+            out.append((dt.year, dt.month, dt.day))
         except ValueError:
             pass
-    return sorted(out)
+    for d, m, y in DATE_RE.findall(s):
+        yi = int(y)
+        if yi < 100:
+            yi += 2000
+        try:
+            dt = datetime.date(yi, int(m), int(d))
+            out.append((dt.year, dt.month, dt.day))
+        except ValueError:
+            pass
+    return sorted(set(out))
 
-def latest_iso(dates):
-    if not dates:
-        return ""
-    y, m, d = dates[-1]
-    try:
-        import datetime
-        datetime.date(y, m, d)
-    except ValueError:
-        return ""
-    return f"{y:04d}-{m:02d}-{d:02d}"
 
-_RU = {"а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e",
-        "ж": "zh", "з": "z", "и": "i", "й": "i", "к": "k", "л": "l", "м": "m",
-        "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
-        "ф": "f", "х": "h", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "sch",
-        "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya"}
+def date_tuple_to_iso(dt):
+    return f"{dt[0]:04d}-{dt[1]:02d}-{dt[2]:02d}"
+
+
+_RU = {
+    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "e",
+    "ж": "zh", "з": "z", "и": "i", "й": "i", "к": "k", "л": "l", "м": "m",
+    "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
+    "ф": "f", "х": "h", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "sch",
+    "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
+    "ә": "a", "ғ": "g", "қ": "q", "ң": "n", "ө": "o", "ұ": "u", "ү": "u",
+    "һ": "h", "і": "i",
+}
+
 
 def slugify(s):
     s = clean(s).lower()
@@ -67,291 +123,6 @@ def slugify(s):
     s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
     return s[:60] or "course"
 
-# Draft KK/EN titles for the flagship courses.
-TITLE_I18N = {
-    "К001": {"kk": "ЭхоКГ «Қақпақшалар бақылауда»",
-             "en": "EchoCG 'Valves under control'"},
-    "К002": {"kk": "Холтер мен СМАД-ты қателеспей оқу",
-             "en": "How to read Holter and ABPM without mistakes"},
-    "К003": {"kk": "«ЭКГ» қазақ және орыс тілдерінде",
-             "en": "'ECG' in Kazakh and Russian"},
-    "К004": {"kk": "QT аралығы және дәрілер. Күнделікті білім",
-             "en": "QT interval and drugs. Everyday knowledge"},
-    "К005": {"kk": "Клиницист дәрігерге арналған ЭхоКГ нөлден",
-             "en": "EchoCG from scratch for clinicians"},
-    "К006": {"kk": "ЭКС бар пациенттерде холтерлік мониторинг ерекшеліктері",
-             "en": "Holter monitoring in patients with pacemakers"},
-    "К007": {"kk": "Бранч: «Сыбырды есту өнері»",
-             "en": "Brunch: The Art of Hearing a Whisper"},
-    "К008": {"kk": "Кардиоонкология",
-             "en": "Cardio-oncology"},
-    "К009": {"kk": "Кардиологиядағы жүктемелік тестілеу",
-             "en": "Stress testing in cardiology: from indications to decisions"},
-    "К010": {"kk": "Кардиологиядағы психотроптық дәрілер",
-             "en": "Psychotropic drugs in cardiology"},
-    "К011": {"kk": "Спирография клиникалық практикада: қателеспей түсіндіру",
-             "en": "Spirometry in clinical practice: interpretation without errors"},
-    "К012": {"kk": "Функционалдық диагностика 24/7: Холтер мен СМАД-тың клиникалық қыр-сыры",
-             "en": "Functional diagnostics 24/7: clinical nuances of Holter and ABPM"},
-    "К013": {"kk": "Белсенді ми мектебі",
-             "en": "Active Brain School"},
-    "К014": {"kk": "Күрделі туа біткен жүрек ақаулары қарапайым тілмен",
-             "en": "Complex CHD in simple terms"},
-    "К016": {"kk": "Жүктілік кезіндегі гипертензиялық бұзылыстар",
-             "en": "Hypertensive disorders in pregnancy"},
-    "К018": {"kk": "Әйелдің жүрек-қан тамырлары денсаулығы",
-             "en": "Women's cardiovascular health"},
-}
-
-CANONICAL_COURSES = {
-    "К001": {
-        "title": {
-            "ru": "ЭхоКГ «Клапаны под контролем»",
-            "kk": "ЭхоКГ «Қақпақшалар бақылауда»",
-            "en": "EchoCG 'Valves under control'"
-        },
-        "slug": "ehokg-klapany-pod-kontrolem",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["клапаны под контролем", "эхокардиография. продвинутый уровень"]
-    },
-    "К002": {
-        "title": {
-            "ru": "Как читать холтер и СМАД, чтобы не ошибаться?",
-            "kk": "Холтер мен СМАД-ты қателеспей оқу",
-            "en": "How to read Holter and ABPM without mistakes"
-        },
-        "slug": "kak-chitat-holter-i-smad-chto-by-ne-oshibatsya",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["как читать холтер и смад", "холтер и смад"]
-    },
-    "К003": {
-        "title": {
-            "ru": "«ЭКГ» на казахском и русском языках",
-            "kk": "«ЭКГ» қазақ және орыс тілдерінде",
-            "en": "'ECG' in Kazakh and Russian"
-        },
-        "slug": "ekg-na-kazahskom-russkom-yazykah",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["экг на казахском/русском", "авторская методика обучения экг", "экг"]
-    },
-    "К004": {
-        "title": {
-            "ru": "Интервал QT и лекарственные препараты. Знания на каждый день",
-            "kk": "QT аралығы және дәрілер. Күнделікті білім",
-            "en": "QT interval and drugs. Everyday knowledge"
-        },
-        "slug": "interval-qt-i-lekarstvennye-preparaty",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["интервал qt"]
-    },
-    "К005": {
-        "title": {
-            "ru": "ЭхоКГ с нуля для врача-клинициста",
-            "kk": "Клиницист дәрігерге арналған ЭхоКГ нөлден",
-            "en": "EchoCG from scratch for clinicians"
-        },
-        "slug": "ehokg-s-nulya-dlya-vracha-klinitsista",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["эхокг с нуля"]
-    },
-    "К006": {
-        "title": {
-            "ru": "Особенности Холтеровского мониторирования у пациентов с ЭКС",
-            "kk": "ЭКС бар пациенттерде холтерлік мониторинг ерекшеліктері",
-            "en": "Holter monitoring in patients with pacemakers"
-        },
-        "slug": "osobennosti-holterovskogo-monitorirovaniya-u-patsientov-s-eks",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["пациентов с экс"]
-    },
-    "К007": {
-        "title": {
-            "ru": "Бранч: «Искусство слышать шепот»",
-            "kk": "Бранч: «Сыбырды есту өнері»",
-            "en": "Brunch: The Art of Hearing a Whisper"
-        },
-        "slug": "branch-iskusstvo-slyshat-shepot",
-        "format": "offline",
-        "can_record": False,
-        "record_status": "brunch",
-        "keywords": ["бранч"]
-    },
-    "К008": {
-        "title": {
-            "ru": "Кардиоонкология",
-            "kk": "Кардиоонкология",
-            "en": "Cardio-oncology"
-        },
-        "slug": "kardioonkologiya",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["кардиоонкология"]
-    },
-    "К009": {
-        "title": {
-            "ru": "Нагрузочное тестирование в кардиологии: от показаний к клиническим решениям",
-            "kk": "Кардиологиядағы жүктемелік тестілеу",
-            "en": "Stress testing in cardiology: from indications to decisions"
-        },
-        "slug": "nagruzochnoe-testirovanie-v-kardiologii",
-        "format": "online",
-        "can_record": False,
-        "record_status": "stress_test",
-        "keywords": ["нагрузочное тестирование"]
-    },
-    "К010": {
-        "title": {
-            "ru": "Психотропные препараты в кардиологии: где заканчивается помощь и начинается риск?",
-            "kk": "Кардиологиядағы психотроптық дәрілер",
-            "en": "Psychotropic drugs in cardiology"
-        },
-        "slug": "psihotropnye-preparaty-v-kardiologii",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["психотропные препараты"]
-    },
-    "К011": {
-        "title": {
-            "ru": "Спирография в клинической практике: интерпретация без ошибок",
-            "kk": "Спирография клиникалық практикада: қателеспей түсіндіру",
-            "en": "Spirometry in clinical practice: interpretation without errors"
-        },
-        "slug": "spirografiya-v-klinicheskoi-praktike",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["спирография"]
-    },
-    "К012": {
-        "title": {
-            "ru": "Функциональная диагностика 24/7: клинические нюансы Холтера и СМАДа",
-            "kk": "Функционалдық диагностика 24/7: Холтер мен СМАД-тың клиникалық қыр-сыры",
-            "en": "Functional diagnostics 24/7: clinical nuances of Holter and ABPM"
-        },
-        "slug": "funktsionalnaya-diagnostika-24-7",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["функциональная диагностика 24/7"]
-    },
-    "К013": {
-        "title": {
-            "ru": "Школа активного мозга (Для врачей и вдумчивых пациентов)",
-            "kk": "Белсенді ми мектебі",
-            "en": "Active Brain School"
-        },
-        "slug": "shkola-aktivnogo-mozga",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["школа активного мозга"]
-    },
-    "К014": {
-        "title": {
-            "ru": "Сложные ВПС простым языком: что должен знать каждый врач",
-            "kk": "Күрделі туа біткен жүрек ақаулары қарапайым тілмен",
-            "en": "Complex CHD in simple terms"
-        },
-        "slug": "slozhnye-vps-prostym-yazykom",
-        "format": "offline",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["сложные впс"]
-    },
-    "К015": {
-        "title": {
-            "ru": "Варикоз и беременность: что важно знать будущей маме?",
-            "kk": "Варикоз және жүктілік: болашақ ана нені білуі керек?",
-            "en": "Varicose veins and pregnancy: what every expectant mother should know"
-        },
-        "slug": "varikoz-i-beremennost",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["варикоз"]
-    },
-    "К016": {
-        "title": {
-            "ru": "Гипертензивные расстройства и др. во время беременности",
-            "kk": "Жүктілік кезіндегі гипертензиялық бұзылыстар",
-            "en": "Hypertensive disorders in pregnancy"
-        },
-        "slug": "gipertenzivnye-rasstroistva-i-dr-vo-vremya-beremennosti",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["гипертензивные расстройства"]
-    },
-    "К018": {
-        "title": {
-            "ru": "Сердечно-сосудистое здоровье женщины",
-            "kk": "Әйелдің жүрек-қан тамырлары денсаулығы",
-            "en": "Women's cardiovascular health"
-        },
-        "slug": "serdechno-sosudistoe-zdorove-zhenschiny",
-        "format": "online",
-        "can_record": True,
-        "record_status": "available",
-        "keywords": ["сердечно-сосудистое здоровье женщины", "здоровье женщины"]
-    },
-}
-
-K002_FULL_PROGRAM = """Разберём основные показатели, суточные профили АД, нарушения ритма и проводимости, артефакты и типичные ошибки. Отдельно рассмотрим сложные клинические ситуации и особенности исследований у разных групп пациентов.
-
-Главный акцент - практическая интерпретация и разбор реальных кейсов, чтобы результаты СМАД и Холтера помогали врачу принимать клинические решения.
-
-Программа курса «Как читать холтер и СМАД, чтобы не ошибаться?»:
-
-Модуль ABPM (СМАД). Базис
-* Назначение СМАД: показания по современным рекомендациям, подготовка пациента (режим дня, дневник, ограничения)
-* Технические моменты: выбор манжеты, частота измерений, типичные артефакты
-* «Эффект белого халата» и маскированная гипертензия
-* Что измеряет СМАД: среднесуточное, дневное и ночное АД, вариабельность, индекс времени (нагрузка давлением)
-* Алгоритм интерпретации: проверка качества записи (достаточное число измерений, наличие ночных данных), средние значения за сутки, день и ночь
-* Суточный профиль АД (dipper, non-dipper, night-peaker), значение ночного давления, вариабельности и утреннего подъёма
-* Типичные ошибки отчётов и как писать заключение, которое помогает врачу
-
-Модуль ABPM PRO (СМАД). Продвинутый уровень интерпретации
-* Non-dipper, over-dipper, night-peaker: клиническое значение
-* Ночная гипертензия как независимый фактор риска, связь с инсультом, гипертрофией ЛЖ, ХБП
-* Ортостатическая гипотензия при артериальной гипертонии, особенности по СМАД
-* Особые группы: пожилые (жёсткие сосуды, вариабельность), пациенты с ожирением, беременные, пациенты с ХБП и аритмиями (ограничения метода)
-* Где СМАД может «ошибаться»
-
-Модуль HM ECG. Холтеровское мониторирование. Базис
-* Назначение Холтера: когда он действительно нужен, а когда бесполезен
-* Программное и аппаратное обеспечение, методика проведения, подготовка пациента
-* Технические аспекты и ошибки установки (электроды, программирование), роль дневника пациента
-* Этапы анализа и формирования заключения, оценка артефактов
-* Нормы и «псевдопатология»: что не требует лечения
-* Оценка ЧСС, циркадного индекса, вариабельности сердечного ритма
-* Нарушения ритма и клинически значимые находки: экстрасистолия, паузы, ишемические изменения
-* Частые ошибки интерпретации и гипердиагностика
-
-Модуль HM ECG PRO. Продвинутый уровень интерпретации
-* Нарушения ритма: синусовая аритмия, брадикардия, миграция водителя ритма
-* Фибрилляция и трепетание предсердий
-* Суправентрикулярные и желудочковые аритмии: экстрасистолия, эктопические ритмы
-* Нарушения проводимости: синоатриальная и атриовентрикулярная блокады, блокады ножек пучка Гиса
-* ХМЭКГ в диагностике ишемии миокарда: безболевая ишемия, вариантная стенокардия
-* ХМЭКГ при синдроме слабости синусового узла и ВПВ
-
-Модуль MIX PRO
-* Разбор реальных кейсов по ХМЭКГ и СМАДу"""
 
 TEACHER_NORM = {
     "инна евгеньевна": "Лещинская-Попова Инна Евгеньевна\nОснователь центра Doctrine, врач-кардиолог с 20-летним стажем",
@@ -359,203 +130,19 @@ TEACHER_NORM = {
     "мария васильевна": "Фурман Мария Васильевна\nВрач-кардиолог, кандидат медицинских наук, специалист по кардиоонкологии",
     "алмаз темирбаевич": "Темирбаев Алмаз Темирбаевич\nПрактикующий кардиолог, автор методики обучения ЭКГ",
     "гузель рахматовна": "Алиева Гузель Рахматовна\nВрач-кардиолог высшей категории, специалист по функциональной диагностике и ЭКС",
+    "саида юсуфовна": "Азим Саида Юсуфовна\nВрач-кардиолог, врач функциональной диагностики, преподаватель центра Doctrine",
     "саида юсуфовна, инна евгеньевна, карлыгаш болатовна": "Азим Саида Юсуфовна, Лещинская-Попова Инна Евгеньевна, Хахазова Карлыгаш Болатовна\nВрачи-кардиологи, специалисты по Холтеру и СМАД",
     "азимбаев галимжан сайдуллаевич": "Азимбаев Галимжан Сайдуллаевич\nСосудистый хирург, основатель клиники ARTVEN",
 }
 
+
 def norm_teacher(t):
-    clean_t = clean(t)
-    low = clean_t.lower().strip().rstrip(",;")
+    clean_t = na_ml(t)
+    if not clean_t:
+        return ""
+    low = clean(clean_t).lower().strip().rstrip(",;")
     return TEACHER_NORM.get(low, clean_t)
 
-def find_canonical_cid(title, existing_cid=None):
-    if existing_cid and existing_cid in CANONICAL_COURSES:
-        return existing_cid
-    t_norm = norm_title(title)
-    for cid, info in CANONICAL_COURSES.items():
-        for kw in info["keywords"]:
-            if kw in t_norm:
-                return cid
-    return existing_cid
-
-# ---- NEW schedule format: single sheet with columns
-# month | course name | prof name | description | time | date | price (Тенге) | credits | format
-# Dates are day numbers inside the given month(s); empty month cells inherit
-# the previous row (merged cells). Each day becomes one session; rows with the
-# same course name are grouped into one course. Year = current year.
-NEW_MONTHS = {"январь": 1, "января": 1, "февраль": 2, "февраля": 2,
-              "март": 3, "марта": 3, "апрель": 4, "апреля": 4, "май": 5,
-              "мая": 5, "июнь": 6, "июня": 6, "июль": 7, "июля": 7,
-              "август": 8, "августа": 8, "сентябрь": 9, "сентября": 9,
-              "октябрь": 10, "октября": 10, "ноябрь": 11, "ноября": 11,
-              "декабрь": 12, "декабря": 12}
-NEW_MONTH_ABBR = {"янв": 1, "фев": 2, "мар": 3, "апр": 4, "май": 5, "мая": 5,
-                  "июн": 6, "июл": 7, "авг": 8, "сен": 9, "сент": 9,
-                  "окт": 10, "ноя": 11, "нояб": 11, "дек": 12}
-
-def new_month_num(name):
-    t = norm_title(name).replace(".", "")
-    for k, v in NEW_MONTHS.items():
-        if k in t:
-            return v
-    for k, v in NEW_MONTH_ABBR.items():
-        if k in t:
-            return v
-    return None
-
-def new_day_list(v):
-    # "09, 11, 12" or "29 (сен)\n01 (окт)" or "26, 29 (окт)\n2, 5, 9, 12, 16, 19 (нояб)"
-    out = []
-    for ln in str(v or "").replace("—", "-").split("\n"):
-        ln = ln.strip()
-        if not ln:
-            continue
-        line_mon_match = re.search(r"\(([^)]+)\)", ln)
-        line_mon = new_month_num(line_mon_match.group(1)) if line_mon_match else None
-        for part in ln.split(","):
-            part = part.strip()
-            if not part:
-                continue
-            m = re.match(r"(\d{1,2})\s*(?:\(([^)]+)\))?", part)
-            if not m:
-                continue
-            part_mon = new_month_num(m.group(2)) if m.group(2) else None
-            mon = part_mon or line_mon
-            out.append((int(m.group(1)), mon))
-    return out
-
-def new_time_map(v):
-    # "19:00 (09, 11)\n11:00 (12)" -> ({9: '19:00', 11: '19:00', 12: '11:00'}, '')
-    # bare "17:00" -> ({}, '17:00'); "n/a"/empty -> ({}, '')
-    # dots ("19.00") are normalized to colons
-    mapping, default = {}, ""
-    for ln in str(v or "").split("\n"):
-        ln = ln.strip()
-        if not ln or ln.lower() == "n/a":
-            continue
-        m = re.match(r"(\d{1,2})[:.](\d{2})\s*(?:\(([^)]+)\))?", ln)
-        if not m:
-            continue
-        tm = f"{m.group(1)}:{m.group(2)}"
-        if m.group(3):
-            for d in re.findall(r"\d{1,2}", m.group(3)):
-                mapping[int(d)] = tm
-        else:
-            default = tm
-    return mapping, default
-
-def new_price(v):
-    t = clean(v)
-    if not t or t.lower() in ("n/a", "-", "—"):
-        return ""
-    m = re.match(r"^(\d{1,3})\.(\d{3})$", t)
-    if m:
-        return f"{m.group(1)} {m.group(2)}KZT"
-    if re.match(r"^[\d\s]+$", t):
-        return t + "KZT"
-    return t
-
-def new_format(v):
-    t = norm_title(v)
-    if any(w in t for w in ["офлайн", "оффлайн", "очно", "аудитор"]):
-        return "offline"
-    return "online"
-
-def build_new_courses_by_cid(path):
-    import datetime
-    year = datetime.date.today().year
-    with open(path, encoding="utf-8-sig") as fh:
-        rows = list(csv.DictReader(fh))
-    last_month = ""
-    flows = []
-    for r in rows:
-        title = clean(r.get("course name"))
-        if not title:
-            continue
-        mon = clean(r.get("month")) or last_month
-        if clean(r.get("month")):
-            last_month = clean(r.get("month"))
-        flows.append((title, r, mon))
-    
-    by_cid = {}
-    sid_n = 0
-    for title, r, mon in flows:
-        cid = find_canonical_cid(title)
-        if not cid:
-            continue
-        # Holter past October dates removed per user request
-        if cid == "К002" and ("октябр" in mon.lower() or any(mon_ov == 10 for _, mon_ov in new_day_list(r.get("date")))):
-            continue
-        sessions = []
-        fmt = new_format(r.get("format"))
-        default_mon = new_month_num(mon.split("-")[0])
-        tmap, tdefault = new_time_map(r.get("time"))
-        teacher = norm_teacher(r.get("prof name"))
-        price = new_price(r.get("price (Тенге)"))
-        hours = clean(r.get("credits"))
-        desc_text = clean_ml(r.get("description"))
-        if cid == "К002" and "Модуль ABPM" not in desc_text:
-            desc_text = clean_ml(K002_FULL_PROGRAM)
-        desc = tr_desc(desc_text)
-        ctitle = CANONICAL_COURSES.get(cid, {}).get("title") or {"ru": title, "kk": title, "en": title}
-
-        for day, mon_ov in new_day_list(r.get("date")):
-            mnum = mon_ov or default_mon
-            if not mnum or not (1 <= day <= 31):
-                continue
-            try:
-                datetime.date(year, mnum, day)
-            except ValueError:
-                continue
-            sid_n += 1
-            tm = tmap.get(day, tdefault)
-            ds = f"{day}.{mnum:02d}.{year}" + (f" - {tm}" if tm else "")
-            sessions.append({
-                "sid": f"Н{sid_n:03d}",
-                "kind": "Обычный",
-                "title": dict(ctitle),
-                "desc": desc,
-                "teacher": teacher,
-                "hours": hours,
-                "dates": ds,
-                "price": price,
-                "module_price": "",
-                "month": mon,
-            })
-        if not sessions:
-            continue
-        if cid not in by_cid:
-            by_cid[cid] = []
-        by_cid[cid].append({
-            "month": mon,
-            "sessions": sessions,
-            "fmt": fmt,
-            "hours": hours,
-            "price": price,
-            "teacher": teacher,
-            "desc": desc,
-        })
-    return by_cid
-
-NEW_SCHED = os.path.join(ORIG, "schedule_new.csv")
-
-sched = rows("schedule.csv")
-courses_csv = rows("courses.csv")
-teachers_csv = rows("teachers.csv")
-
-teach_map = {}
-teachers = []
-photo_renames = {
-    "img/Зурдунова.jpeg": "teacher-zhurdunova.jpg",
-    "img/Лещинская-Попова.jpeg": "teacher-leshinskaya.jpg",
-    "img/Халикназарова Дилафруз Муратжановна.jpeg": "teacher-khaliknazarova.jpg",
-    "img/Хахазова Карлыгаш Болатовна.jpeg": "teacher-khakhazova.jpg",
-    "img/Азим Саида Юсуфовна.jpeg": "teacher-azimova.jpg",
-}
-NA = {"не указано", "н/д", "n/a", "-", "—"}
-def na(v):
-    v = clean(v)
-    return "" if v.lower() in NA else v
 
 def en_terms(s):
     """Replace Cyrillic cardiology terms left in EN texts (with declensions)."""
@@ -565,48 +152,44 @@ def en_terms(s):
     s = s.replace("ЭКГ", "ECG").replace("экг", "ECG")
     return s
 
-_TR_TABLE = {"а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "yo",
+
+_TR_TABLE = {
+    "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ё": "yo",
     "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m",
     "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u",
     "ф": "f", "х": "kh", "ц": "ts", "ч": "ch", "ш": "sh", "щ": "shch",
     "ъ": "", "ы": "y", "ь": "", "э": "e", "ю": "yu", "я": "ya",
     "ә": "a", "ғ": "gh", "қ": "q", "ң": "ng", "ө": "o", "ұ": "u", "ү": "u",
-    "һ": "h", "і": "i"}
+    "һ": "h", "і": "i",
+}
+
 
 def translit_en(s):
-    """Cyrillic (RU/KZ) name -> Latin for the EN version."""
     out = []
     for ch in str(s or ""):
         low = ch.lower()
         if low in _TR_TABLE:
             lat = _TR_TABLE[low]
-            if ch.isupper():
-                lat = lat[:1].upper() + lat[1:]
-            out.append(lat)
+            out.append(lat[:1].upper() + lat[1:] if ch.isupper() else lat)
         else:
             out.append(ch)
     return "".join(out)
+
 
 def tr_name(nm):
     nm = nm or ""
     return {"ru": nm, "kk": nm, "en": translit_en(nm)}
 
-def tr_sess_title(s_title, course_title):
-    rt = s_title or ""
-    if rt == course_title["ru"]:
-        return dict(course_title)
-    hit = SESSION_TITLE_TR.get(rt.strip())
-    if hit:
-        return {"ru": rt, "kk": hit["kk"], "en": hit["en"]}
-    return {"ru": rt, "kk": rt, "en": rt}
 
 def tr_desc(d):
-    """RU description -> {ru, kk, en} dict (fallback: RU for all)."""
-    d = d or ""
+    d = na_ml(d)
+    if not d:
+        return {"ru": "", "kk": "", "en": ""}
     hit = DESC_TR.get(d.strip())
     if hit:
         return {"ru": d, "kk": hit["kk"], "en": en_terms(hit["en"])}
     return {"ru": d, "kk": d, "en": d}
+
 
 def tr_teacher_field(tid, field, base):
     hit = TEACH.get(f"T{tid}", {}).get(field)
@@ -614,189 +197,597 @@ def tr_teacher_field(tid, field, base):
         return {"ru": base, "kk": hit["kk"], "en": en_terms(hit["en"])}
     return {"ru": base, "kk": base, "en": base}
 
-# Old-catalog titles missing from TITLE_I18N (keys in pool are latin K007..)
-for _k, _v in TITLES.items():
-    TITLE_I18N.setdefault("К" + _k[1:], {"kk": _v["kk"], "en": _v["en"]})
 
-for t in teachers_csv:
-    if not clean(t.get("name")) or not clean(t.get("photo")):
-        continue
-    photo = photo_renames.get(clean(t["photo"]), os.path.basename(clean(t["photo"])))
-    teach_map[clean(t["name"]).replace("  ", " ")] = t["id"]
-    tid = clean(t["id"])
-    tname = clean(t["name"])
-    teachers.append({
-        "id": tid,
-        "name": tr_name(tname),
-        "spec": tr_teacher_field(tid, "spec", na(t["spec"])),
-        "work": tr_teacher_field(tid, "work", na(t["work"])),
-        "exp": tr_teacher_field(tid, "exp", na(t["exp"])),
-        "photo": "../assets/img/" + photo,
-        "about": tr_teacher_field(tid, "about", clean_ml(t["about"])),
-    })
+# ---- Month / date / time parsing for Google Sheets schedule_new.csv ----
 
-cat_title = {clean(r["ID Курса"]): clean(r["Название курса"]) for r in courses_csv}
-# norm catalog title -> course id (to fix rows whose ID column is wrong/empty,
-# e.g. "ЭхоКГ с нуля" conducts tagged К004, С049 with empty ID)
-cat_by_title = {}
-for cid, t in cat_title.items():
-    if t:
-        cat_by_title.setdefault(norm_title(t), cid)
-
-def resolve_cid(row):
-    rt = norm_title(row.get("Название курса"))
-    if rt:
-        if rt in cat_by_title:
-            return cat_by_title[rt]
-        for ct, cid in cat_by_title.items():
-            if len(rt) > 20 and (rt in ct or ct in rt):
-                return cid
-    return clean(row.get("ID Курса"))
-
-for r in sched:
-    r["_cid"] = resolve_cid(r)
-
-courses = []
-import datetime
-today_iso = datetime.date.today().isoformat()
-
-new_by_cid = build_new_courses_by_cid(NEW_SCHED) if os.path.exists(NEW_SCHED) else {}
-if new_by_cid:
-    print(f"new schedule parsed: {len(new_by_cid)} canonical courses from {os.path.basename(NEW_SCHED)}")
-
-for cid, cinfo in CANONICAL_COURSES.items():
-    ctitle = cinfo["title"]
-    fmt = cinfo["format"]
-    can_record = cinfo["can_record"]
-    record_status = cinfo["record_status"]
-    slug = cinfo["slug"]
-
-    sessions = []
-    if cid in new_by_cid:
-        intakes = new_by_cid[cid]
-        def intake_latest(it):
-            l = ""
-            for s in it["sessions"]:
-                for dt in parse_dates(s["dates"]):
-                    iso = latest_iso([dt])
-                    if iso > l:
-                        l = iso
-            return l
-        intakes.sort(key=lambda it: (intake_latest(it) >= today_iso, intake_latest(it)), reverse=True)
-        for it in intakes:
-            sessions.extend(it["sessions"])
-    else:
-        items = [r for r in sched if r["_cid"] == cid or find_canonical_cid(r.get("Название курса")) == cid]
-        items = [r for r in items if clean(r.get("ID Курса")) != "К015"]
-        if items:
-            for r in items:
-                desc_text = clean_ml(r.get("Описание"))
-                if cid == "К002" and "Модуль ABPM" not in desc_text:
-                    desc_text = clean_ml(K002_FULL_PROGRAM)
-                teacher_text = norm_teacher(clean_ml(r.get("Преподаватель")))
-                sessions.append({
-                    "sid": clean(r.get("ID Проведения")),
-                    "kind": clean(r.get("Тип")),
-                    "title": tr_sess_title(clean(r.get("Название курса")), ctitle),
-                    "desc": tr_desc(desc_text),
-                    "teacher": teacher_text,
-                    "hours": clean(r.get("Часы/ЗЕ")),
-                    "dates": clean_ml(r.get("Дата и время")),
-                    "price": clean(r.get("Цена курса")),
-                    "module_price": clean(r.get("Цена модуля")),
-                    "month": clean(r.get("Месяц")),
-                })
-
-    if not sessions:
-        continue
-
-    latest = ""
-    open_ended = False
-    for s in sessions:
-        blob = norm_title(s["dates"])
-        if "по мере" in blob or "запис" in blob:
-            open_ended = True
-        for dt in parse_dates(s["dates"]):
-            iso = latest_iso([dt])
-            if iso > latest:
-                latest = iso
-
-    is_archived = True
-    if latest and latest >= today_iso:
-        is_archived = False
-
-    courses.append({
-        "id": cid,
-        "slug": slug,
-        "title": ctitle,
-        "format": fmt,
-        "cover": "zaglushka",
-        "latest": latest,
-        "open": open_ended,
-        "archived": is_archived,
-        "can_record": can_record,
-        "record_status": record_status,
-        "sessions": sessions,
-    })
-
-active_courses = [c for c in courses if not c["archived"]]
-archived_courses = [c for c in courses if c["archived"]]
-active_courses.sort(key=lambda c: c["latest"] or "")
-archived_courses.sort(key=lambda c: c["latest"] or "", reverse=True)
-courses = active_courses + archived_courses
-
-site = {
-    "name": "Doctrine",
-    "tagline": {
-        "ru": "глубокие знания от сердца к сердцу",
-        "kk": "жүректен жүрекке терең білім",
-        "en": "deep knowledge from heart to heart",
-    },
-    "form_url": FORM_URL,
-    "whatsapp": WHATSAPP,
-    "instagram": INSTAGRAM,
-    "phone": "+7 777 035 73 45",
-    "email": "doctrine.kz@gmail.com",
-    "address": {"ru": "г. Алматы",
-                "kk": "Алматы қ.",
-                "en": "Almaty"},
-    "bin": "210140019512",
-    "founder": {
-        "name": {"ru": "Лещинская-Попова Инна Евгеньевна",
-                 "kk": "Лещинская-Попова Инна Евгеньевна",
-                 "en": "Inna Leshinskaya-Popova"},
-        "role": {"ru": "Основатель и идейный лидер центра, врач-кардиолог, 20 лет в обучении врачей",
-                 "kk": "Орталықтың негізін қалаушы, кардиолог дәрігер, дәрігерлерді оқытудағы 20 жылдық тәжірибе",
-                 "en": "Founder of the centre, cardiologist, 20 years in physician training"},
-    },
+MONTHS_FULL = {
+    "январь": 1, "января": 1, "февраль": 2, "февраля": 2,
+    "март": 3, "марта": 3, "апрель": 4, "апреля": 4, "май": 5,
+    "мая": 5, "июнь": 6, "июня": 6, "июль": 7, "июля": 7,
+    "август": 8, "августа": 8, "сентябрь": 9, "сентября": 9,
+    "октябрь": 10, "октября": 10, "ноябрь": 11, "ноября": 11,
+    "декабрь": 12, "декабря": 12,
+}
+MONTHS_ABBR = {
+    "янв": 1, "фев": 2, "мар": 3, "апр": 4, "май": 5, "мая": 5,
+    "июн": 6, "июл": 7, "авг": 8, "сен": 9, "сент": 9,
+    "окт": 10, "ноя": 11, "нояб": 11, "дек": 12,
 }
 
-with open(os.path.join(OUT, "courses.json"), "w", encoding="utf-8") as f:
-    json.dump(courses, f, ensure_ascii=False, indent=1)
-with open(os.path.join(OUT, "teachers.json"), "w", encoding="utf-8") as f:
-    json.dump(teachers, f, ensure_ascii=False, indent=1)
-with open(os.path.join(OUT, "site.json"), "w", encoding="utf-8") as f:
-    json.dump(site, f, ensure_ascii=False, indent=1)
 
-# Reviews: best-effort fetch from the original site's public Firebase (curl,
-# because this env's python SSL is broken). Keeps previous file if offline.
-# Never invent reviews.
-try:
-    import subprocess
-    base = "https://doctrine-kz-default-rtdb.europe-west1.firebasedatabase.app"
-    out = os.path.join(OUT, "reviews.json")
-    main = json.loads(subprocess.check_output(
-        ["curl", "-skL", base + "/mainReviews.json"], timeout=20).decode("utf-8") or "null") or {}
-    items = []
-    for v in main.values():
-        items.append({"name": clean(v.get("name")), "course": clean(v.get("course")),
-                      "text": clean(v.get("text")), "date": v.get("date") or 0})
-    items = [x for x in items if x["text"]]
-    items.sort(key=lambda x: x["date"], reverse=True)
-    with open(out, "w", encoding="utf-8") as f:
-        json.dump(items, f, ensure_ascii=False, indent=1)
-    print(f"reviews={len(items)}")
-except Exception as e:
-    print("reviews fetch skipped:", e)
-print(f"courses={len(courses)} teachers={len(teachers)}")
-print("sessions total:", sum(len(c["sessions"]) for c in courses))
+def month_num(text):
+    t = norm_title(text).replace(".", "")
+    if not t:
+        return None
+    for k, v in MONTHS_FULL.items():
+        if k in t:
+            return v
+    for k, v in MONTHS_ABBR.items():
+        if re.search(rf"\b{k}", t):
+            return v
+    return None
+
+
+def month_range_nums(text):
+    """Extract ordered month numbers mentioned in a month cell, e.g. 'Октябрь - Ноябрь' -> [10, 11]."""
+    t = norm_title(text).replace(".", "")
+    if not t:
+        return []
+    hits = []
+    for part in re.split(r"[-/,]+", t):
+        m = month_num(part)
+        if m and (not hits or hits[-1] != m):
+            hits.append(m)
+    if not hits:
+        m = month_num(t)
+        if m:
+            hits.append(m)
+    return hits
+
+
+def explicit_year_in(text):
+    m = re.search(r"\b(20\d{2})\b", str(text or ""))
+    return int(m.group(1)) if m else None
+
+
+def parse_day_list(v):
+    """Parse cells like:
+    - '09, 11, 12'
+    - '29 (сен)\\n01 (окт)'
+    - '26, 29 (окт)\\n2, 5, 9, 12, 16, 19 (нояб)'
+    - '14.12.2026, 17.12.2026' or '2026-12-14'
+    Returns list of (day, month_override_or_None, year_override_or_None).
+    """
+    out = []
+    raw = strip_bidi(v).replace("—", "-").replace("–", "-")
+    for ln in raw.split("\n"):
+        ln = ln.strip()
+        if not ln or is_na(ln):
+            continue
+        # Full ISO or dd.mm.yyyy dates on the line
+        full_dates = parse_dates(ln)
+        if full_dates:
+            for y, m, d in full_dates:
+                out.append((d, m, y))
+            continue
+        line_mon_match = re.search(r"\(([^)]+)\)", ln)
+        line_mon = month_num(line_mon_match.group(1)) if line_mon_match else None
+        line_yr = explicit_year_in(ln)
+        for part in ln.split(","):
+            part = part.strip()
+            if not part:
+                continue
+            m = re.match(r"(\d{1,2})\s*(?:\(([^)]+)\))?", part)
+            if not m:
+                continue
+            day = int(m.group(1))
+            part_mon = month_num(m.group(2)) if m.group(2) else None
+            mon = part_mon or line_mon
+            yr = explicit_year_in(part) or line_yr
+            out.append((day, mon, yr))
+    return out
+
+
+def parse_time_map(v):
+    """'19:00 (09, 11)\\n11:00 (12)' -> ({9: '19:00', 11: '19:00', 12: '11:00'}, '')."""
+    mapping, default = {}, ""
+    raw = strip_bidi(v)
+    for ln in raw.split("\n"):
+        ln = ln.strip()
+        if not ln or is_na(ln):
+            continue
+        m = re.match(r"(\d{1,2})[:.](\d{2})\s*(?:\(([^)]+)\))?", ln)
+        if not m:
+            continue
+        tm = f"{int(m.group(1)):02d}:{m.group(2)}"
+        if m.group(3):
+            for d in re.findall(r"\d{1,2}", m.group(3)):
+                mapping[int(d)] = tm
+        else:
+            default = tm
+    return mapping, default
+
+
+def parse_format(v, default="online"):
+    t = norm_title(v)
+    if not t or t in NA_VALUES:
+        return default
+    if any(w in t for w in ["офлайн", "оффлайн", "очно", "аудитор", "offline"]):
+        return "offline"
+    return "online"
+
+
+def load_catalog():
+    path = os.path.join(ORIG, "catalog.json")
+    with open(path, encoding="utf-8") as f:
+        items = json.load(f)
+    return items
+
+
+def build_matcher(catalog):
+    """Match a sheet row to a catalog course by:
+    1) explicit course_id column
+    2) exact normalized title match (ru/kk/en)
+    3) longest keyword substring match (prevents short words stealing specific courses)
+    4) high-confidence fuzzy match (catches 1-2 char typos like 'Нагрузчное')
+    """
+    by_id = {c["id"]: c for c in catalog}
+    title_index = {}
+    kw_pairs = []
+    fuzzy_pool = []
+
+    for c in catalog:
+        cid = c["id"]
+        for t in (c.get("title") or {}).values():
+            nt = norm_title(t)
+            if nt:
+                title_index[nt] = cid
+                fuzzy_pool.append((nt, cid))
+        for kw in c.get("keywords") or []:
+            nkw = norm_title(kw)
+            if nkw:
+                kw_pairs.append((nkw, cid))
+                fuzzy_pool.append((nkw, cid))
+
+    # Longest keywords first so "экстренная экг" beats shorter keywords
+    kw_pairs.sort(key=lambda x: len(x[0]), reverse=True)
+
+    def match(title, explicit_cid=""):
+        ecid = clean(explicit_cid)
+        if ecid and ecid in by_id:
+            return ecid, "id"
+        nt = norm_title(title)
+        if not nt:
+            return None, ""
+        if nt in title_index:
+            return title_index[nt], "exact"
+        for kw, cid in kw_pairs:
+            if kw in nt:
+                return cid, f"keyword:{kw}"
+        best_cid, best_ratio = None, 0.0
+        for candidate, cid in fuzzy_pool:
+            if len(candidate) < 6:
+                continue
+            ratio = difflib.SequenceMatcher(None, nt, candidate).ratio()
+            if ratio > best_ratio:
+                best_ratio = ratio
+                best_cid = cid
+        if best_ratio >= 0.80 and best_cid:
+            return best_cid, f"fuzzy:{best_ratio:.2f}"
+        return None, ""
+
+    return by_id, match
+
+
+def infer_base_year(month_seq, today):
+    """Determine the starting year of the first row in schedule_new.csv.
+    Handles year rollover cleanly (e.g., Sep-Dec 2026 followed by Jan 2027,
+    and also viewing that same sheet in Jan-Feb 2027).
+    """
+    if not month_seq:
+        return today.year
+    wraps = 0
+    prev = month_seq[0]
+    for m in month_seq[1:]:
+        if m < prev:
+            wraps += 1
+        prev = m
+    if wraps >= 1:
+        # Sheet crosses New Year (e.g. Sep..Dec -> Jan..Feb)
+        if today.month <= 6 and month_seq[0] >= 7:
+            return today.year - 1
+        return today.year
+    # No wrap in sheet
+    if today.month >= 10 and max(month_seq) <= 3:
+        return today.year + 1
+    if today.month <= 3 and min(month_seq) >= 10:
+        return today.year - 1
+    return today.year
+
+
+def parse_schedule_csv(path, catalog, today):
+    """Parse _original/schedule_new.csv into intakes grouped by course ID,
+    plus auto-created courses for any completely new unrecognized titles,
+    plus structured warnings for validation/logging.
+    """
+    warnings = []
+    by_id, match_course = build_matcher(catalog)
+    auto_courses = {}
+
+    with open(path, encoding="utf-8-sig") as fh:
+        raw_rows = list(csv.DictReader(fh))
+
+    # Pass 1: resolve month cell inheritance BEFORE skipping nameless draft rows!
+    resolved_rows = []
+    last_month_raw = ""
+    last_month_inherited_num = None
+    month_sequence = []
+
+    for row_idx, r in enumerate(raw_rows, start=2):
+        cell_month = clean(r.get("month"))
+        if cell_month and not is_na(cell_month):
+            last_month_raw = cell_month
+            mnums = month_range_nums(cell_month)
+            own_default_mon = mnums[0] if mnums else None
+            # Rows below a range like "Октябрь - Ноябрь" without their own month
+            # inherit the END month ("Ноябрь"), not the start month ("Октябрь")!
+            last_month_inherited_num = mnums[-1] if mnums else last_month_inherited_num
+            row_month_nums = mnums
+            row_explicit_year = explicit_year_in(cell_month)
+        else:
+            own_default_mon = last_month_inherited_num
+            row_month_nums = [last_month_inherited_num] if last_month_inherited_num else []
+            row_explicit_year = explicit_year_in(last_month_raw)
+
+        if row_month_nums:
+            month_sequence.append(row_month_nums[0])
+
+        title = clean(r.get("course name"))
+        if not title or is_na(title):
+            if any(clean(r.get(k)) for k in ("date", "prof name", "price (Тенге)")):
+                warnings.append(
+                    f"row {row_idx}: пропущена строка без названия курса "
+                    f"(month={last_month_raw!r}, date={clean(r.get('date'))!r})"
+                )
+            continue
+
+        resolved_rows.append({
+            "row_idx": row_idx,
+            "raw": r,
+            "title": title,
+            "month_label": last_month_raw,
+            "default_mon": own_default_mon,
+            "explicit_year": row_explicit_year,
+        })
+
+    # Pass 2: assign year with rollover tracking across resolved rows
+    base_year = infer_base_year(month_sequence, today)
+    cur_year = base_year
+    prev_anchor_mon = None
+
+    intakes_by_cid = {}
+    sid_n = 0
+
+    for item in resolved_rows:
+        row_idx = item["row_idx"]
+        r = item["raw"]
+        title = item["title"]
+        default_mon = item["default_mon"]
+        explicit_yr = item["explicit_year"]
+
+        if explicit_yr:
+            cur_year = explicit_yr
+        elif default_mon is not None:
+            if prev_anchor_mon is not None and default_mon < prev_anchor_mon:
+                cur_year += 1
+            prev_anchor_mon = default_mon
+
+        explicit_cid = r.get("course_id") or r.get("ID Курса") or r.get("id") or ""
+        cid, how = match_course(title, explicit_cid)
+        if how.startswith("fuzzy:"):
+            warnings.append(f"row {row_idx}: нечёткое совпадение {title!r} -> {cid} ({how})")
+
+        if not cid:
+            # Never silently drop a brand-new course from the sheet!
+            slug = slugify(title)
+            short_h = hashlib.sha1(norm_title(title).encode("utf-8")).hexdigest()[:4].upper()
+            cid = f"AUTO-{short_h}"
+            if cid not in auto_courses:
+                auto_courses[cid] = {
+                    "id": cid,
+                    "slug": slug,
+                    "title": {"ru": title, "kk": title, "en": title},
+                    "format": parse_format(r.get("format"), "online"),
+                    "can_record": True,
+                    "record_status": "available",
+                    "default_price": norm_price(r.get("price (Тенге)")),
+                    "default_hours": na(r.get("credits")),
+                    "default_teacher": norm_teacher(r.get("prof name")),
+                    "default_desc": tr_desc(r.get("description")),
+                    "last_known_date": "",
+                    "keywords": [norm_title(title)],
+                }
+                warnings.append(
+                    f"row {row_idx}: новый курс вне catalog.json опубликован автоматически как {cid}: {title!r}"
+                )
+
+        cinfo = by_id.get(cid) or auto_courses[cid]
+        fmt = parse_format(r.get("format"), cinfo.get("format", "online"))
+        tmap, tdefault = parse_time_map(r.get("time"))
+        teacher = norm_teacher(r.get("prof name")) or cinfo.get("default_teacher", "")
+        price = norm_price(r.get("price (Тенге)")) or cinfo.get("default_price", "")
+        hours = na(r.get("credits")) or cinfo.get("default_hours", "")
+
+        raw_desc = na_ml(r.get("description"))
+        # Preserve K002's detailed multi-module curriculum when sheet only has short intro
+        if cid == "К002" and "Модуль ABPM" not in raw_desc:
+            desc = dict(cinfo.get("default_desc") or {"ru": "", "kk": "", "en": ""})
+        elif raw_desc:
+            desc = tr_desc(raw_desc)
+            # If sheet RU matches catalog RU, reuse catalog's KK/EN translations too
+            cat_desc = cinfo.get("default_desc") or {}
+            if desc["kk"] == desc["ru"] and cat_desc.get("kk") and cat_desc.get("kk") != cat_desc.get("ru"):
+                if norm_title(raw_desc[:120]) == norm_title(cat_desc.get("ru", "")[:120]):
+                    desc = dict(cat_desc)
+        else:
+            desc = dict(cinfo.get("default_desc") or {"ru": "", "kk": "", "en": ""})
+
+        ctitle = cinfo["title"]
+        days = parse_day_list(r.get("date"))
+        sessions = []
+        intake_dates = []
+        row_mon_prev = default_mon
+
+        for day, mon_ov, yr_ov in days:
+            mnum = mon_ov or default_mon
+            if not mnum or not (1 <= day <= 31):
+                warnings.append(f"row {row_idx}: некорректная дата day={day}, mon={mnum} в {title!r}")
+                continue
+            if yr_ov:
+                ynum = yr_ov
+            else:
+                ynum = cur_year
+                # Handle Dec -> Jan within a single row (e.g. '28 (дек)\n04 (янв)')
+                if row_mon_prev is not None and mnum < row_mon_prev and (row_mon_prev - mnum) >= 6:
+                    ynum = cur_year + 1
+                row_mon_prev = mnum
+            try:
+                dt = datetime.date(ynum, mnum, day)
+            except ValueError:
+                warnings.append(f"row {row_idx}: несуществующая дата {day:02d}.{mnum:02d}.{ynum} в {title!r}")
+                continue
+
+            sid_n += 1
+            tm = tmap.get(day, tdefault)
+            ds = f"{dt.day:02d}.{dt.month:02d}.{dt.year}" + (f" - {tm}" if tm else "")
+            iso = dt.isoformat()
+            intake_dates.append(iso)
+            sessions.append({
+                "sid": f"Н{sid_n:03d}",
+                "kind": "Обычный",
+                "title": dict(ctitle),
+                "desc": desc,
+                "teacher": teacher,
+                "hours": hours,
+                "dates": ds,
+                "iso": iso,
+                "price": price,
+                "module_price": "",
+                "month": item["month_label"],
+            })
+
+        if not sessions:
+            warnings.append(f"row {row_idx}: не удалось распознать даты в {title!r} (date={r.get('date')!r})")
+            continue
+
+        sessions.sort(key=lambda s: s["iso"])
+        intakes_by_cid.setdefault(cid, []).append({
+            "row_idx": row_idx,
+            "first_iso": min(intake_dates),
+            "last_iso": max(intake_dates),
+            "fmt": fmt,
+            "hours": hours,
+            "price": price,
+            "teacher": teacher,
+            "desc": desc,
+            "sessions": sessions,
+        })
+
+    return intakes_by_cid, list(auto_courses.values()), warnings
+
+
+def build_teachers():
+    path = os.path.join(ORIG, "teachers.csv")
+    with open(path, encoding="utf-8-sig") as fh:
+        teachers_csv = list(csv.DictReader(fh))
+    photo_renames = {
+        "img/Зурдунова.jpeg": "teacher-zhurdunova.jpg",
+        "img/Лещинская-Попова.jpeg": "teacher-leshinskaya.jpg",
+        "img/Халикназарова Дилафруз Муратжановна.jpeg": "teacher-khaliknazarova.jpg",
+        "img/Хахазова Карлыгаш Болатовна.jpeg": "teacher-khakhazova.jpg",
+        "img/Азим Саида Юсуфовна.jpeg": "teacher-azimova.jpg",
+    }
+    teachers = []
+    for t in teachers_csv:
+        if not clean(t.get("name")) or not clean(t.get("photo")):
+            continue
+        photo = photo_renames.get(clean(t["photo"]), os.path.basename(clean(t["photo"])))
+        tid = clean(t["id"])
+        tname = clean(t["name"])
+        teachers.append({
+            "id": tid,
+            "name": tr_name(tname),
+            "spec": tr_teacher_field(tid, "spec", na(t["spec"])),
+            "work": tr_teacher_field(tid, "work", na(t["work"])),
+            "exp": tr_teacher_field(tid, "exp", na(t["exp"])),
+            "photo": "../assets/img/" + photo,
+            "about": tr_teacher_field(tid, "about", clean_ml(t["about"])),
+        })
+    return teachers
+
+
+def build_courses(today=None):
+    today = today or datetime.date.today()
+    today_iso = today.isoformat()
+
+    catalog = load_catalog()
+    sched_path = os.path.join(ORIG, "schedule_new.csv")
+    intakes_by_cid, auto_courses, warnings = (
+        parse_schedule_csv(sched_path, catalog, today)
+        if os.path.exists(sched_path)
+        else ({}, [], ["_original/schedule_new.csv не найден"])
+    )
+
+    all_catalog = catalog + auto_courses
+    courses = []
+
+    for cinfo in all_catalog:
+        cid = cinfo["id"]
+        ctitle = cinfo["title"]
+        intakes = intakes_by_cid.get(cid, [])
+
+        # Separate upcoming intakes (any date >= today) from past intakes
+        upcoming = [it for it in intakes if it["last_iso"] >= today_iso]
+        past = [it for it in intakes if it["last_iso"] < today_iso]
+
+        upcoming.sort(key=lambda it: it["first_iso"])
+        past.sort(key=lambda it: it["last_iso"], reverse=True)
+
+        if upcoming:
+            # Active course: expose ONLY upcoming stream(s) — never stale past flows!
+            sessions = []
+            for it in upcoming:
+                for s in it["sessions"]:
+                    s_clean = {k: v for k, v in s.items() if k != "iso"}
+                    sessions.append(s_clean)
+            next_date = upcoming[0]["first_iso"]
+            latest = max(it["last_iso"] for it in upcoming)
+            fmt = upcoming[0]["fmt"] or cinfo["format"]
+            is_archived = False
+        else:
+            # Archived / on-demand course: NO schedule dates! Single clean program entry.
+            latest_past = past[0] if past else None
+            price = (latest_past["price"] if latest_past and latest_past["price"] else "") or cinfo.get("default_price", "")
+            hours = (latest_past["hours"] if latest_past and latest_past["hours"] else "") or cinfo.get("default_hours", "")
+            teacher = (latest_past["teacher"] if latest_past and latest_past["teacher"] else "") or cinfo.get("default_teacher", "")
+            desc = (latest_past["desc"] if latest_past and (latest_past["desc"] or {}).get("ru") else None) or cinfo.get("default_desc") or {"ru": "", "kk": "", "en": ""}
+            fmt = (latest_past["fmt"] if latest_past else None) or cinfo["format"]
+            next_date = ""
+            latest = (latest_past["last_iso"] if latest_past else "") or cinfo.get("last_known_date", "")
+            is_archived = True
+            sessions = [{
+                "sid": f"ARC-{cid}",
+                "kind": "Обычный",
+                "title": dict(ctitle),
+                "desc": desc,
+                "teacher": teacher,
+                "hours": hours,
+                "dates": "",
+                "price": price,
+                "module_price": "",
+                "month": "",
+            }]
+
+        courses.append({
+            "id": cid,
+            "slug": cinfo["slug"],
+            "title": ctitle,
+            "format": fmt,
+            "cover": "zaglushka",
+            "next_date": next_date,
+            "latest": latest,
+            "open": False,
+            "archived": is_archived,
+            "can_record": bool(cinfo.get("can_record", True)),
+            "record_status": cinfo.get("record_status", "available"),
+            "sessions": sessions,
+        })
+
+    active = [c for c in courses if not c["archived"]]
+    archived = [c for c in courses if c["archived"]]
+    # Active: nearest upcoming start date FIRST
+    active.sort(key=lambda c: (c["next_date"] or "9999-99-99", c["latest"] or "9999-99-99"))
+    # Archived: most recently held course FIRST
+    archived.sort(key=lambda c: c["latest"] or "", reverse=True)
+    return active + archived, warnings
+
+
+def build_site():
+    return {
+        "name": "Doctrine",
+        "tagline": {
+            "ru": "глубокие знания от сердца к сердцу",
+            "kk": "жүректен жүрекке терең білім",
+            "en": "deep knowledge from heart to heart",
+        },
+        "form_url": FORM_URL,
+        "whatsapp": WHATSAPP,
+        "instagram": INSTAGRAM,
+        "phone": "+7 777 035 73 45",
+        "email": "doctrine.kz@gmail.com",
+        "address": {"ru": "г. Алматы", "kk": "Алматы қ.", "en": "Almaty"},
+        "bin": "210140019512",
+        "founder": {
+            "name": {
+                "ru": "Лещинская-Попова Инна Евгеньевна",
+                "kk": "Лещинская-Попова Инна Евгеньевна",
+                "en": "Inna Leshinskaya-Popova",
+            },
+            "role": {
+                "ru": "Основатель и идейный лидер центра, врач-кардиолог, 20 лет в обучении врачей",
+                "kk": "Орталықтың негізін қалаушы, кардиолог дәрігер, дәрігерлерді оқытудағы 20 жылдық тәжірибе",
+                "en": "Founder of the centre, cardiologist, 20 years in physician training",
+            },
+        },
+    }
+
+
+def fetch_reviews():
+    try:
+        import subprocess
+        base = "https://doctrine-kz-default-rtdb.europe-west1.firebasedatabase.app"
+        out = os.path.join(OUT, "reviews.json")
+        main = json.loads(subprocess.check_output(
+            ["curl", "-skL", base + "/mainReviews.json"], timeout=20
+        ).decode("utf-8") or "null") or {}
+        items = []
+        for v in main.values():
+            items.append({
+                "name": clean(v.get("name")),
+                "course": clean(v.get("course")),
+                "text": clean(v.get("text")),
+                "date": v.get("date") or 0,
+            })
+        items = [x for x in items if x["text"]]
+        items.sort(key=lambda x: x["date"], reverse=True)
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(items, f, ensure_ascii=False, indent=1)
+        print(f"reviews={len(items)}")
+    except Exception as e:
+        print("reviews fetch skipped:", e)
+
+
+def main():
+    courses, warnings = build_courses()
+    teachers = build_teachers()
+    site = build_site()
+
+    with open(os.path.join(OUT, "courses.json"), "w", encoding="utf-8") as f:
+        json.dump(courses, f, ensure_ascii=False, indent=1)
+    with open(os.path.join(OUT, "teachers.json"), "w", encoding="utf-8") as f:
+        json.dump(teachers, f, ensure_ascii=False, indent=1)
+    with open(os.path.join(OUT, "site.json"), "w", encoding="utf-8") as f:
+        json.dump(site, f, ensure_ascii=False, indent=1)
+
+    fetch_reviews()
+
+    active_n = sum(1 for c in courses if not c["archived"])
+    arch_n = sum(1 for c in courses if c["archived"])
+    sess_n = sum(len(c["sessions"]) for c in courses)
+    print(f"courses={len(courses)} (active={active_n}, archived={arch_n}) teachers={len(teachers)} sessions={sess_n}")
+    for w in warnings:
+        print(f"[WARN] {w}")
+
+
+if __name__ == "__main__":
+    main()
