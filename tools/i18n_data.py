@@ -225,6 +225,16 @@ TEACH = {
     "en": "Vascular surgeon, founder of the ARTVEN clinic",
     "kk": "Тамыр хирургі, ARTVEN клиникасының негізін қалаушы"
    }
+  },
+ "T13": {
+   "about": {
+    "en": "Highest-category cardiologist, functional diagnostics physician, specialist in Holter monitoring, including patients with implantable cardiac devices.\nLecturer of the course “Holter monitoring in patients with pacemakers”.",
+    "kk": "Жоғары санатты кардиолог дәрігер, функционалдық диагностика дәрігері, имплантацияланған құрылғылары бар пациенттерді қоса алғанда, холтерлік мониторинг маманы.\n«ЭКС бар пациенттерде холтерлік мониторинг ерекшеліктері» курсының лекторы."
+   },
+   "spec": {
+    "en": "Highest-category cardiologist, functional diagnostics physician",
+    "kk": "Жоғары санатты кардиолог дәрігер, функционалдық диагностика дәрігері"
+   }
   }
 }
 

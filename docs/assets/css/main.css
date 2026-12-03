@@ -109,16 +109,18 @@ a{color:inherit}
 .card .btn{margin-top:10px;justify-content:center;font-size:14px;padding:11px}
 /* teachers */
 .teacher-card{text-align:center}
-.teacher-card img{width:100%;height:250px;object-fit:cover;object-position:center 20%}
-.teacher-card h3{font-size:17px;margin:0;flex:1}
-.teacher-card p{font-size:13.5px;color:var(--muted);margin:0}
+.teacher-card img{width:100%;height:250px;object-fit:cover;object-position:center 16%;background:#f3f7f7}
+.teacher-card h3{font-size:16.5px;line-height:1.3;margin:0}
+.teacher-card p{font-size:13px;line-height:1.45;color:var(--muted);margin:0}
+.teacher-card .teacher-spec{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.teacher-card .card-body{gap:10px}
 .teacher-card .card-body .btn{margin-top:auto;width:100%;justify-content:center}
 .teacher-open{cursor:pointer}
 .teacher-open .btn{pointer-events:none}
-/* teachers: one horizontal strip */
-.teachers-grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:14px}
-.teachers-grid .card{scroll-snap-align:start;min-width:0}
-.teachers-grid .teacher-card img{height:210px}
+/* teachers: balanced 4x2 responsive grid */
+.teachers-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.teachers-grid .card{min-width:0}
+.teachers-grid .teacher-card img{height:260px}
 /* teacher modal */
 .t-modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
 .t-modal[hidden]{display:none}
@@ -140,7 +142,7 @@ a{color:inherit}
 .t-about-title{font-size:18px;margin:22px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
 .t-modal-body .t-about-text p{font-size:15px;line-height:1.75;margin:0 0 12px;color:#33464d}
 body.t-modal-open{overflow:hidden}
-@media(max-width:1100px){.teachers-grid{grid-auto-columns:minmax(220px,70vw)}}
+@media(max-width:1024px){.teachers-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
 /* formats */
 .format-card{padding:30px}
 .format-card h3{margin-top:0;font-size:22px}
@@ -202,9 +204,16 @@ footer small{color:#9db8bc}
 .session h4{margin:0 0 8px}
 .session .dates{white-space:pre-line;background:#f2f8f8;border-radius:10px;padding:10px 14px;font-size:14.5px}
 .session-desc{margin-top:14px;color:var(--ink);font-size:15px}
-.session-p{margin:8px 0;line-height:1.55}
-.session-heading{font-weight:700;color:var(--brand-dark);margin:16px 0 8px;font-size:15.5px}
+.session-p{margin:8px 0;line-height:1.58}
+.session-desc .desc-h{color:var(--teal);font-weight:700}
+.session-desc .desc-em{font-style:italic;color:var(--muted)}
+.session-heading{font-weight:700;color:var(--teal);margin:16px 0 8px;font-size:15.5px}
 .session-heading:first-child{margin-top:4px}
+.session-topic-head{margin:18px 0 8px;padding-top:12px;border-top:1px dashed var(--line);font-size:15.5px;font-weight:600;color:var(--ink);line-height:1.45}
+.session-topic-head:first-child{border-top:none;padding-top:0;margin-top:4px}
+.session-footnote{margin-top:18px;padding:12px 14px;border-top:1px solid var(--line);background:#f7fbfb;border-radius:10px;font-size:13px;line-height:1.55;color:var(--muted);font-style:italic}
+.session-footnote p{margin:0 0 6px}
+.session-footnote p:last-child{margin-bottom:0}
 .session-module-title{font-size:16px;color:#1e3a47;margin-top:20px;padding-top:12px;border-top:1px dashed var(--line)}
 .session-module-title:first-child{border-top:none;padding-top:0;margin-top:4px}
 .session-list{margin:6px 0 14px 22px;padding:0;list-style:disc}
@@ -230,7 +239,7 @@ footer small{color:#9db8bc}
   .hero-photo img{max-width:320px}
   .hero p.lead{font-size:16.5px}
   footer .container{grid-template-columns:1fr;gap:18px}
-  .teachers-grid{grid-auto-columns:minmax(230px,68vw)}
+  .teachers-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
   .format-card{padding:24px}
 }
 @media(max-width:640px){
@@ -265,9 +274,9 @@ footer small{color:#9db8bc}
   .section{padding:32px 0}
   .grid-3,.grid-4{grid-template-columns:1fr;gap:16px}
   .card-body{padding:16px}
-  /* teachers strip -> stacked list on phones */
-  .teachers-grid{grid-auto-flow:row;grid-template-columns:1fr;grid-auto-columns:auto;overflow-x:visible}
-  .teachers-grid .teacher-card img{height:230px}
+  /* teachers grid -> stacked list on phones */
+  .teachers-grid{grid-template-columns:1fr;gap:16px}
+  .teachers-grid .teacher-card img{height:270px}
   .t-modal{padding:12px}
   .t-modal-window{width:calc(100vw - 24px);border-radius:18px}
   .t-modal-hero{padding:24px 18px 0}

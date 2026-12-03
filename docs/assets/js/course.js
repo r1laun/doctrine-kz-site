@@ -176,10 +176,19 @@
     }).join("");
   }
 
+  function renderInline(raw) {
+    // Escape HTML first for safety, then apply Doctrine rich-text markers from Google Sheets:
+    // [[B]]..[[/B]] -> bold teal heading, [[I]]..[[/I]] -> subtle italic
+    return esc(raw)
+      .replace(/\[\[B\]\]([\s\S]*?)\[\[\/B\]\]/g, "<strong class='desc-h'>$1</strong>")
+      .replace(/\[\[I\]\]([\s\S]*?)\[\[\/I\]\]/g, "<em class='desc-em'>$1</em>");
+  }
+
   function formatDesc(text) {
     if (!text) return "";
     var lines = String(text).split("\n");
     var html = [];
+    var notes = [];
     var inList = false;
     for (var i = 0; i < lines.length; i++) {
       var ln = lines[i].trim();
@@ -187,24 +196,39 @@
         if (inList) { html.push("</ul>"); inList = false; }
         continue;
       }
+      // Full-line italic text -> supplementary note displayed at the bottom in smaller font
+      if (/^\[\[I\]\][\s\S]*\[\[\/I\]\]$/.test(ln) && ln.indexOf("[[B]]") === -1) {
+        if (inList) { html.push("</ul>"); inList = false; }
+        var noteBody = ln.replace(/^\[\[I\]\]/, "").replace(/\[\[\/I\]\]$/, "").trim();
+        if (noteBody) notes.push("<p>" + esc(noteBody) + "</p>");
+        continue;
+      }
       var isBullet = /^[\*•\-]\s+/.test(ln);
       if (isBullet) {
         if (!inList) { html.push("<ul class='session-list'>"); inList = true; }
         var content = ln.replace(/^[\*•\-]\s+/, "");
-        html.push("<li>" + esc(content) + "</li>");
+        html.push("<li>" + renderInline(content) + "</li>");
       } else {
         if (inList) { html.push("</ul>"); inList = false; }
-        var isModule = /^(Модуль|Module)\b/i.test(ln) || /модулі\b/i.test(ln);
-        var isHeading = isModule || /^(Программа курса|Course program|Курс бағдарламасы)/i.test(ln) || (/:$/.test(ln) && ln.length < 90);
+        var plain = ln.replace(/\[\[\/?[BI]\]\]/g, "").trim();
+        var isFullBold = /^\[\[B\]\][\s\S]*\[\[\/B\]\]$/.test(ln);
+        var isWebinarLead = /^\[\[B\]\](Вебинар|Модуль|Module|Блок|День)\b/i.test(ln);
+        var isModule = /^(Модуль|Module)\b/i.test(plain) || /модулі\b/i.test(plain);
+        var isHeading = isFullBold || isModule || /^(Программа курса|Course program|Курс бағдарламасы)/i.test(plain) || (/:$/.test(plain) && plain.length < 90 && ln.indexOf("[[B]]") === -1);
         if (isHeading) {
           var cls = isModule ? "session-heading session-module-title" : "session-heading";
-          html.push("<div class='" + cls + "'>" + esc(ln) + "</div>");
+          html.push("<div class='" + cls + "'>" + renderInline(ln) + "</div>");
+        } else if (isWebinarLead) {
+          html.push("<div class='session-topic-head'>" + renderInline(ln) + "</div>");
         } else {
-          html.push("<p class='session-p'>" + esc(ln) + "</p>");
+          html.push("<p class='session-p'>" + renderInline(ln) + "</p>");
         }
       }
     }
     if (inList) { html.push("</ul>"); }
+    if (notes.length) {
+      html.push("<div class='session-footnote'>" + notes.join("") + "</div>");
+    }
     return html.join("");
   }
 

@@ -439,5 +439,31 @@
       "шұғыл экг",
       "emergency ecg"
     ]
+  },
+  {
+    "id": "К020",
+    "slug": "tredmil-test-i-vem-v-kardiologii",
+    "title": {
+      "ru": "Тредмил-тест и ВЭМ в кардиологии: от направления до клинического решения",
+      "kk": "Кардиологиядағы тредмил-тест және ВЭМ: жолдамадан клиникалық шешімге дейін",
+      "en": "Treadmill test and bicycle ergometry in cardiology: from referral to clinical decision"
+    },
+    "format": "online",
+    "can_record": true,
+    "record_status": "available",
+    "default_price": "40 000 KZT",
+    "default_hours": "4 ч. (2 ЗЕ)",
+    "default_teacher": "Азим Саида Юсуфовна\nВрач-кардиолог, врач функциональной диагностики, преподаватель центра Doctrine",
+    "default_desc": {
+      "ru": "",
+      "kk": "",
+      "en": ""
+    },
+    "last_known_date": "",
+    "keywords": [
+      "тредмил-тест",
+      "тредмил",
+      "вэм в кардиологии"
+    ]
   }
 ]

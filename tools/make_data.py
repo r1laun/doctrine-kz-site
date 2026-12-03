@@ -9,6 +9,8 @@ import json
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
+import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from i18n_data import DESC_TR, TEACH
@@ -405,14 +407,103 @@ def infer_base_year(month_seq, today):
     return today.year
 
 
-def parse_schedule_csv(path, catalog, today):
+def load_xlsx_rich_descriptions(xlsx_path):
+    """Extract rich-text (bold -> [[B]]..[[/B]], italic -> [[I]]..[[/I]]) from column D
+    (description) of schedule_new.xlsx, keyed by 1-based Excel row number.
+    Uses only Python stdlib (zipfile + ElementTree).
+    """
+    if not os.path.exists(xlsx_path):
+        return {}
+    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    out = {}
+    try:
+        with zipfile.ZipFile(xlsx_path) as z:
+            ss = []
+            if "xl/sharedStrings.xml" in z.namelist():
+                root = ET.fromstring(z.read("xl/sharedStrings.xml"))
+                for si in root.findall("m:si", ns):
+                    runs = si.findall("m:r", ns)
+                    if runs:
+                        # Merge consecutive runs with identical (bold, italic) flags
+                        merged = []
+                        for r in runs:
+                            rpr = r.find("m:rPr", ns)
+                            b = rpr is not None and rpr.find("m:b", ns) is not None
+                            it = rpr is not None and rpr.find("m:i", ns) is not None
+                            t_el = r.find("m:t", ns)
+                            txt = (t_el.text or "") if t_el is not None else ""
+                            if not txt:
+                                continue
+                            if merged and merged[-1][0] == b and merged[-1][1] == it:
+                                merged[-1][2] += txt
+                            else:
+                                merged.append([b, it, txt])
+                        parts = []
+                        for b, it, txt in merged:
+                            if not b and not it:
+                                parts.append(txt)
+                                continue
+                            # Wrap per line so line-based rendering never splits a tag across lines
+                            lines = txt.split("\n")
+                            wrapped = []
+                            for ln in lines:
+                                if not ln.strip():
+                                    wrapped.append(ln)
+                                    continue
+                                lead = re.match(r"^[ \t]*", ln).group(0)
+                                trail = re.search(r"[ \t]*$", ln).group(0)
+                                core = ln.strip()
+                                if b and it:
+                                    wrapped.append(f"{lead}[[B]][[I]]{core}[[/I]][[/B]]{trail}")
+                                elif b:
+                                    wrapped.append(f"{lead}[[B]]{core}[[/B]]{trail}")
+                                else:
+                                    wrapped.append(f"{lead}[[I]]{core}[[/I]]{trail}")
+                            parts.append("\n".join(wrapped))
+                        ss.append("".join(parts))
+                    else:
+                        t_el = si.find("m:t", ns)
+                        ss.append((t_el.text or "") if t_el is not None else "")
+
+            sheet_name = "xl/worksheets/sheet1.xml"
+            if sheet_name not in z.namelist():
+                return {}
+            sheet = ET.fromstring(z.read(sheet_name))
+            # Find which column header is 'description' on row 1 (default 'D')
+            desc_col = "D"
+            for row in sheet.findall("m:sheetData/m:row", ns):
+                rnum = int(row.attrib.get("r", "0"))
+                for c in row.findall("m:c", ns):
+                    col = re.match(r"[A-Z]+", c.attrib.get("r", "")).group(0)
+                    t = c.attrib.get("t")
+                    v = c.find("m:v", ns)
+                    val = ""
+                    if t == "s" and v is not None and v.text is not None:
+                        idx = int(v.text)
+                        val = ss[idx] if idx < len(ss) else ""
+                    elif t == "inlineStr":
+                        val = "".join(x.text or "" for x in c.findall(".//m:t", ns))
+                    elif v is not None:
+                        val = v.text or ""
+                    if rnum == 1 and clean(val).lower() == "description":
+                        desc_col = col
+                    elif rnum >= 2 and col == desc_col and ("[[B]]" in val or "[[I]]" in val):
+                        out[rnum] = val
+    except Exception as e:
+        print("xlsx rich-text parse skipped:", e)
+    return out
+
+
+def parse_schedule_csv(path, catalog, today, xlsx_path=None):
     """Parse _original/schedule_new.csv into intakes grouped by course ID,
+    enriching descriptions with bold/italic formatting from schedule_new.xlsx when present,
     plus auto-created courses for any completely new unrecognized titles,
     plus structured warnings for validation/logging.
     """
     warnings = []
     by_id, match_course = build_matcher(catalog)
     auto_courses = {}
+    rich_descs = load_xlsx_rich_descriptions(xlsx_path) if xlsx_path else {}
 
     with open(path, encoding="utf-8-sig") as fh:
         raw_rows = list(csv.DictReader(fh))
@@ -518,7 +609,7 @@ def parse_schedule_csv(path, catalog, today):
         price = norm_price(r.get("price (Тенге)")) or cinfo.get("default_price", "")
         hours = na(r.get("credits")) or cinfo.get("default_hours", "")
 
-        raw_desc = na_ml(r.get("description"))
+        raw_desc = na_ml(rich_descs.get(row_idx) or r.get("description"))
         # Preserve K002's detailed multi-module curriculum when sheet only has short intro
         if cid == "К002" and "Модуль ABPM" not in raw_desc:
             desc = dict(cinfo.get("default_desc") or {"ru": "", "kk": "", "en": ""})
@@ -623,6 +714,9 @@ def build_teachers():
             "photo": "../assets/img/" + photo,
             "about": tr_teacher_field(tid, "about", clean_ml(t["about"])),
         })
+    # Clean, balanced order: Founder first, then core cardiology/FD faculty, then specialist lecturers
+    order = {"2": 0, "3": 1, "5": 2, "4": 3, "13": 4, "6": 5, "1": 6, "12": 7}
+    teachers.sort(key=lambda x: (order.get(x["id"], 99), x["id"]))
     return teachers
 
 
@@ -632,8 +726,9 @@ def build_courses(today=None):
 
     catalog = load_catalog()
     sched_path = os.path.join(ORIG, "schedule_new.csv")
+    xlsx_path = os.path.join(ORIG, "schedule_new.xlsx")
     intakes_by_cid, auto_courses, warnings = (
-        parse_schedule_csv(sched_path, catalog, today)
+        parse_schedule_csv(sched_path, catalog, today, xlsx_path=xlsx_path)
         if os.path.exists(sched_path)
         else ({}, [], ["_original/schedule_new.csv не найден"])
     )

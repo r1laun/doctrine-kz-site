@@ -19,9 +19,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Download schedule CSV
+      - name: Download schedule CSV & XLSX
         run: |
           curl -sSL "https://docs.google.com/spreadsheets/d/1OSTcmJxk-X7Spxsn5z1B5dSvM0XSEfWewP9UzP_4_V8/export?format=csv" -o _original/schedule_new.csv
+          curl -sSL "https://docs.google.com/spreadsheets/d/1OSTcmJxk-X7Spxsn5z1B5dSvM0XSEfWewP9UzP_4_V8/export?format=xlsx" -o _original/schedule_new.xlsx
       - name: Rebuild site
         run: |
           python3 tools/make_data.py
@@ -50,7 +51,7 @@ jobs:
         run: |
           git config user.name "doctrine-bot"
           git config user.email "bot@doctrine.kz"
-          git add _original/schedule_new.csv docs/
+          git add _original/schedule_new.csv _original/schedule_new.xlsx docs/
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "no changes, skip push"

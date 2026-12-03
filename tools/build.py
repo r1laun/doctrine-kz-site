@@ -978,9 +978,12 @@ def page_teachers(lang):
     cards = ""
     for x in TEACHERS:
         nm = tname(x, lang)
+        sp_raw = x.get("spec") or ""
+        sp = (sp_raw.get(lang) or sp_raw.get("ru") or "") if isinstance(sp_raw, dict) else str(sp_raw)
+        sp_html = f'<p class="teacher-spec">{esc(sp)}</p>' if sp else ""
         cards += (f'<div class="card teacher-card teacher-open" data-teacher="{x["id"]}" role="button" tabindex="0" aria-haspopup="dialog">'
                   f'<img src="{x["photo"]}" alt="{esc(nm)}" loading="lazy">'
-                  f'<div class="card-body"><h3>{esc(nm)}</h3>'
+                  f'<div class="card-body"><h3>{esc(nm)}</h3>{sp_html}'
                   f'<span class="btn btn-ghost">{esc(t["detail"])}</span></div></div>')
     return (head(lang, t["seo_teach_t"], t["seo_teach_d"], "teachers.html") + header(lang, "teachers.html", "teachers.html") + f"""
 <section class="section"><div class="container">
