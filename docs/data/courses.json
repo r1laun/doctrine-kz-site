@@ -1,84 +1,5 @@
 [
  {
-  "id": "К001",
-  "slug": "ehokg-klapany-pod-kontrolem",
-  "title": {
-   "ru": "ЭхоКГ «Клапаны под контролем»",
-   "kk": "ЭхоКГ «Қақпақшалар бақылауда»",
-   "en": "EchoCG 'Valves under control'"
-  },
-  "format": "online",
-  "cover": "zaglushka",
-  "next_date": "2026-12-05",
-  "latest": "2026-12-08",
-  "open": false,
-  "archived": false,
-  "can_record": true,
-  "record_status": "available",
-  "sessions": [
-   {
-    "sid": "Н035",
-    "kind": "Обычный",
-    "title": {
-     "ru": "ЭхоКГ «Клапаны под контролем»",
-     "kk": "ЭхоКГ «Қақпақшалар бақылауда»",
-     "en": "EchoCG 'Valves under control'"
-    },
-    "desc": {
-     "ru": "Основы оценки клапанной патологии в ЭхоКГ:\nанатомия, нормальные значения, методика;\nГемодинамика и градиенты:\nчто важно измерять и почему;\nАортальный клапан:\nстеноз, регургитация, SVD, тромбоз, эндокардит;\nМитральный клапан:\nстеноз, регургитация, SVD, PPM, PVL;\nДисфункция искусственных клапанов:\nструктурная и неструктурная, критерии ESC/EACTS 2025, тромбоз, РРМ, эндокардит, PVL;\nКоличественная оценка:\nEOA, DVI, PISA, EROA, vena contracta, PHT и др.;\nСложные случаи и дифференциальная диагностика:\nмикс-поражения, низкий поток/низкий градиенту и др.;\nГемодинамические последствия и сопутствующие состояния:\nРНТ, ремоделирование камер, ЛП, ЛЖ;\nПрактические разборы и клинические кейсы:\nинтерактив, разбор протоколов Эхокг;",
-     "kk": "Қақпақша патологиясын ЭхоКГ арқылы бағалау негіздері:\nанатомия, қалыпты мәндер, әдістеме;\nГемодинамика және градиенттер:\nнені өлшеу маңызды және неге;\nҚолқа қақпақшасы:\nстеноз, регургитация, SVD, тромбоз, эндокардит;\nМитральды қақпақша:\nстеноз, регургитация, SVD, PPM, PVL;\nЖасанды қақпақшалар дисфункциясы:\nқұрылымдық және құрылымдық емес, ESC/EACTS 2025 критерийлері, тромбоз, PPM, эндокардит, PVL;\nСандық бағалау:\nEOA, DVI, PISA, EROA, vena contracta, PHT және т.б.;\nКүрделі жағдайлар және дифференциалды диагностика:\nаралас зақымданулар, төмен ағын/төмен градиент және т.б.;\nГемодинамикалық салдарлар және қосалқы жағдайлар:\nӨГ, камералардың ремодельденуі, СЖ, СҚ;\nТәжірибелік талдаулар және клиникалық кейстер:\nинтерактив, ЭхоКГ хаттамаларын талдау;",
-     "en": "Basics of valvular pathology assessment in echocardiography:\nanatomy, normal values, methodology;\nHemodynamics and gradients:\nwhat is important to measure and why;\nAortic valve:\nstenosis, regurgitation, SVD, thrombosis, endocarditis;\nMitral valve:\nstenosis, regurgitation, SVD, PPM, PVL;\nProsthetic valve dysfunction:\nstructural and non-structural, ESC/EACTS 2025 criteria, thrombosis, PPM, endocarditis, PVL;\nQuantitative assessment:\nEOA, DVI, PISA, EROA, vena contracta, PHT, etc.;\nComplex cases and differential diagnosis:\nmixed lesions, low flow/low gradient, etc.;\nHemodynamic consequences and associated conditions:\nPH, chamber remodeling, LA, LV;\nPractical reviews and clinical cases:\ninteractive session, analysis of echocardiography protocols;"
-    },
-    "teacher": "Халикназарова Дилафруз Муратжановна\nВрач-кардиолог высшей категории, врач ультразвуковой диагностики",
-    "hours": "10 ч. (5 ЗЕ)",
-    "dates": "05.12.2026 - 19:30",
-    "price": "45 000 KZT",
-    "module_price": "",
-    "month": "Декабрь"
-   },
-   {
-    "sid": "Н036",
-    "kind": "Обычный",
-    "title": {
-     "ru": "ЭхоКГ «Клапаны под контролем»",
-     "kk": "ЭхоКГ «Қақпақшалар бақылауда»",
-     "en": "EchoCG 'Valves under control'"
-    },
-    "desc": {
-     "ru": "Основы оценки клапанной патологии в ЭхоКГ:\nанатомия, нормальные значения, методика;\nГемодинамика и градиенты:\nчто важно измерять и почему;\nАортальный клапан:\nстеноз, регургитация, SVD, тромбоз, эндокардит;\nМитральный клапан:\nстеноз, регургитация, SVD, PPM, PVL;\nДисфункция искусственных клапанов:\nструктурная и неструктурная, критерии ESC/EACTS 2025, тромбоз, РРМ, эндокардит, PVL;\nКоличественная оценка:\nEOA, DVI, PISA, EROA, vena contracta, PHT и др.;\nСложные случаи и дифференциальная диагностика:\nмикс-поражения, низкий поток/низкий градиенту и др.;\nГемодинамические последствия и сопутствующие состояния:\nРНТ, ремоделирование камер, ЛП, ЛЖ;\nПрактические разборы и клинические кейсы:\nинтерактив, разбор протоколов Эхокг;",
-     "kk": "Қақпақша патологиясын ЭхоКГ арқылы бағалау негіздері:\nанатомия, қалыпты мәндер, әдістеме;\nГемодинамика және градиенттер:\nнені өлшеу маңызды және неге;\nҚолқа қақпақшасы:\nстеноз, регургитация, SVD, тромбоз, эндокардит;\nМитральды қақпақша:\nстеноз, регургитация, SVD, PPM, PVL;\nЖасанды қақпақшалар дисфункциясы:\nқұрылымдық және құрылымдық емес, ESC/EACTS 2025 критерийлері, тромбоз, PPM, эндокардит, PVL;\nСандық бағалау:\nEOA, DVI, PISA, EROA, vena contracta, PHT және т.б.;\nКүрделі жағдайлар және дифференциалды диагностика:\nаралас зақымданулар, төмен ағын/төмен градиент және т.б.;\nГемодинамикалық салдарлар және қосалқы жағдайлар:\nӨГ, камералардың ремодельденуі, СЖ, СҚ;\nТәжірибелік талдаулар және клиникалық кейстер:\nинтерактив, ЭхоКГ хаттамаларын талдау;",
-     "en": "Basics of valvular pathology assessment in echocardiography:\nanatomy, normal values, methodology;\nHemodynamics and gradients:\nwhat is important to measure and why;\nAortic valve:\nstenosis, regurgitation, SVD, thrombosis, endocarditis;\nMitral valve:\nstenosis, regurgitation, SVD, PPM, PVL;\nProsthetic valve dysfunction:\nstructural and non-structural, ESC/EACTS 2025 criteria, thrombosis, PPM, endocarditis, PVL;\nQuantitative assessment:\nEOA, DVI, PISA, EROA, vena contracta, PHT, etc.;\nComplex cases and differential diagnosis:\nmixed lesions, low flow/low gradient, etc.;\nHemodynamic consequences and associated conditions:\nPH, chamber remodeling, LA, LV;\nPractical reviews and clinical cases:\ninteractive session, analysis of echocardiography protocols;"
-    },
-    "teacher": "Халикназарова Дилафруз Муратжановна\nВрач-кардиолог высшей категории, врач ультразвуковой диагностики",
-    "hours": "10 ч. (5 ЗЕ)",
-    "dates": "07.12.2026 - 19:30",
-    "price": "45 000 KZT",
-    "module_price": "",
-    "month": "Декабрь"
-   },
-   {
-    "sid": "Н037",
-    "kind": "Обычный",
-    "title": {
-     "ru": "ЭхоКГ «Клапаны под контролем»",
-     "kk": "ЭхоКГ «Қақпақшалар бақылауда»",
-     "en": "EchoCG 'Valves under control'"
-    },
-    "desc": {
-     "ru": "Основы оценки клапанной патологии в ЭхоКГ:\nанатомия, нормальные значения, методика;\nГемодинамика и градиенты:\nчто важно измерять и почему;\nАортальный клапан:\nстеноз, регургитация, SVD, тромбоз, эндокардит;\nМитральный клапан:\nстеноз, регургитация, SVD, PPM, PVL;\nДисфункция искусственных клапанов:\nструктурная и неструктурная, критерии ESC/EACTS 2025, тромбоз, РРМ, эндокардит, PVL;\nКоличественная оценка:\nEOA, DVI, PISA, EROA, vena contracta, PHT и др.;\nСложные случаи и дифференциальная диагностика:\nмикс-поражения, низкий поток/низкий градиенту и др.;\nГемодинамические последствия и сопутствующие состояния:\nРНТ, ремоделирование камер, ЛП, ЛЖ;\nПрактические разборы и клинические кейсы:\nинтерактив, разбор протоколов Эхокг;",
-     "kk": "Қақпақша патологиясын ЭхоКГ арқылы бағалау негіздері:\nанатомия, қалыпты мәндер, әдістеме;\nГемодинамика және градиенттер:\nнені өлшеу маңызды және неге;\nҚолқа қақпақшасы:\nстеноз, регургитация, SVD, тромбоз, эндокардит;\nМитральды қақпақша:\nстеноз, регургитация, SVD, PPM, PVL;\nЖасанды қақпақшалар дисфункциясы:\nқұрылымдық және құрылымдық емес, ESC/EACTS 2025 критерийлері, тромбоз, PPM, эндокардит, PVL;\nСандық бағалау:\nEOA, DVI, PISA, EROA, vena contracta, PHT және т.б.;\nКүрделі жағдайлар және дифференциалды диагностика:\nаралас зақымданулар, төмен ағын/төмен градиент және т.б.;\nГемодинамикалық салдарлар және қосалқы жағдайлар:\nӨГ, камералардың ремодельденуі, СЖ, СҚ;\nТәжірибелік талдаулар және клиникалық кейстер:\nинтерактив, ЭхоКГ хаттамаларын талдау;",
-     "en": "Basics of valvular pathology assessment in echocardiography:\nanatomy, normal values, methodology;\nHemodynamics and gradients:\nwhat is important to measure and why;\nAortic valve:\nstenosis, regurgitation, SVD, thrombosis, endocarditis;\nMitral valve:\nstenosis, regurgitation, SVD, PPM, PVL;\nProsthetic valve dysfunction:\nstructural and non-structural, ESC/EACTS 2025 criteria, thrombosis, PPM, endocarditis, PVL;\nQuantitative assessment:\nEOA, DVI, PISA, EROA, vena contracta, PHT, etc.;\nComplex cases and differential diagnosis:\nmixed lesions, low flow/low gradient, etc.;\nHemodynamic consequences and associated conditions:\nPH, chamber remodeling, LA, LV;\nPractical reviews and clinical cases:\ninteractive session, analysis of echocardiography protocols;"
-    },
-    "teacher": "Халикназарова Дилафруз Муратжановна\nВрач-кардиолог высшей категории, врач ультразвуковой диагностики",
-    "hours": "10 ч. (5 ЗЕ)",
-    "dates": "08.12.2026 - 19:30",
-    "price": "45 000 KZT",
-    "module_price": "",
-    "month": "Декабрь"
-   }
-  ]
- },
- {
   "id": "К002",
   "slug": "kak-chitat-holter-i-smad-chto-by-ne-oshibatsya",
   "title": {
@@ -96,7 +17,7 @@
   "record_status": "available",
   "sessions": [
    {
-    "sid": "Н038",
+    "sid": "Н035",
     "kind": "Обычный",
     "title": {
      "ru": "Как читать холтер и СМАД, чтобы не ошибаться?",
@@ -116,7 +37,7 @@
     "month": "Декабрь"
    },
    {
-    "sid": "Н039",
+    "sid": "Н036",
     "kind": "Обычный",
     "title": {
      "ru": "Как читать холтер и СМАД, чтобы не ошибаться?",
@@ -136,7 +57,7 @@
     "month": "Декабрь"
    },
    {
-    "sid": "Н040",
+    "sid": "Н037",
     "kind": "Обычный",
     "title": {
      "ru": "Как читать холтер и СМАД, чтобы не ошибаться?",
@@ -156,7 +77,7 @@
     "month": "Декабрь"
    },
    {
-    "sid": "Н041",
+    "sid": "Н038",
     "kind": "Обычный",
     "title": {
      "ru": "Как читать холтер и СМАД, чтобы не ошибаться?",
@@ -176,7 +97,7 @@
     "month": "Декабрь"
    },
    {
-    "sid": "Н042",
+    "sid": "Н039",
     "kind": "Обычный",
     "title": {
      "ru": "Как читать холтер и СМАД, чтобы не ошибаться?",
@@ -215,7 +136,7 @@
   "record_status": "available",
   "sessions": [
    {
-    "sid": "Н043",
+    "sid": "Н040",
     "kind": "Обычный",
     "title": {
      "ru": "Экстренная ЭКГ",
@@ -235,7 +156,7 @@
     "month": "Декабрь"
    },
    {
-    "sid": "Н044",
+    "sid": "Н041",
     "kind": "Обычный",
     "title": {
      "ru": "Экстренная ЭКГ",
@@ -274,7 +195,7 @@
   "record_status": "available",
   "sessions": [
    {
-    "sid": "Н045",
+    "sid": "Н042",
     "kind": "Обычный",
     "title": {
      "ru": "Тредмил-тест и ВЭМ в кардиологии: от направления до клинического решения",
@@ -294,7 +215,7 @@
     "month": "Январь"
    },
    {
-    "sid": "Н046",
+    "sid": "Н043",
     "kind": "Обычный",
     "title": {
      "ru": "Тредмил-тест и ВЭМ в кардиологии: от направления до клинического решения",
@@ -312,6 +233,45 @@
     "price": "40 000 KZT",
     "module_price": "",
     "month": "Январь"
+   }
+  ]
+ },
+ {
+  "id": "К001",
+  "slug": "ehokg-klapany-pod-kontrolem",
+  "title": {
+   "ru": "ЭхоКГ «Клапаны под контролем»",
+   "kk": "ЭхоКГ «Қақпақшалар бақылауда»",
+   "en": "EchoCG 'Valves under control'"
+  },
+  "format": "online",
+  "cover": "zaglushka",
+  "next_date": "",
+  "latest": "2026-11-28",
+  "open": false,
+  "archived": true,
+  "can_record": true,
+  "record_status": "available",
+  "sessions": [
+   {
+    "sid": "ARC-К001",
+    "kind": "Обычный",
+    "title": {
+     "ru": "ЭхоКГ «Клапаны под контролем»",
+     "kk": "ЭхоКГ «Қақпақшалар бақылауда»",
+     "en": "EchoCG 'Valves under control'"
+    },
+    "desc": {
+     "ru": "Основы оценки клапанной патологии в ЭхоКГ:\nанатомия, нормальные значения, методика;\nГемодинамика и градиенты:\nчто важно измерять и почему;\nАортальный клапан:\nстеноз, регургитация, SVD, тромбоз, эндокардит;\nМитральный клапан:\nстеноз, регургитация, SVD, PPM, PVL;\nДисфункция искусственных клапанов:\nструктурная и неструктурная, критерии ESC/EACTS 2025, тромбоз, РРМ, эндокардит, PVL;\nКоличественная оценка:\nEOA, DVI, PISA, EROA, vena contracta, PHT и др.;\nСложные случаи и дифференциальная диагностика:\nмикс-поражения, низкий поток/низкий градиенту и др.;\nГемодинамические последствия и сопутствующие состояния:\nРНТ, ремоделирование камер, ЛП, ЛЖ;\nПрактические разборы и клинические кейсы:\nинтерактив, разбор протоколов Эхокг;",
+     "kk": "Қақпақша патологиясын ЭхоКГ арқылы бағалау негіздері:\nанатомия, қалыпты мәндер, әдістеме;\nГемодинамика және градиенттер:\nнені өлшеу маңызды және неге;\nҚолқа қақпақшасы:\nстеноз, регургитация, SVD, тромбоз, эндокардит;\nМитральды қақпақша:\nстеноз, регургитация, SVD, PPM, PVL;\nЖасанды қақпақшалар дисфункциясы:\nқұрылымдық және құрылымдық емес, ESC/EACTS 2025 критерийлері, тромбоз, PPM, эндокардит, PVL;\nСандық бағалау:\nEOA, DVI, PISA, EROA, vena contracta, PHT және т.б.;\nКүрделі жағдайлар және дифференциалды диагностика:\nаралас зақымданулар, төмен ағын/төмен градиент және т.б.;\nГемодинамикалық салдарлар және қосалқы жағдайлар:\nӨГ, камералардың ремодельденуі, СЖ, СҚ;\nТәжірибелік талдаулар және клиникалық кейстер:\nинтерактив, ЭхоКГ хаттамаларын талдау;",
+     "en": "Basics of valvular pathology assessment in echocardiography:\nanatomy, normal values, methodology;\nHemodynamics and gradients:\nwhat is important to measure and why;\nAortic valve:\nstenosis, regurgitation, SVD, thrombosis, endocarditis;\nMitral valve:\nstenosis, regurgitation, SVD, PPM, PVL;\nProsthetic valve dysfunction:\nstructural and non-structural, ESC/EACTS 2025 criteria, thrombosis, PPM, endocarditis, PVL;\nQuantitative assessment:\nEOA, DVI, PISA, EROA, vena contracta, PHT, etc.;\nComplex cases and differential diagnosis:\nmixed lesions, low flow/low gradient, etc.;\nHemodynamic consequences and associated conditions:\nPH, chamber remodeling, LA, LV;\nPractical reviews and clinical cases:\ninteractive session, analysis of echocardiography protocols;"
+    },
+    "teacher": "Халикназарова Дилафруз Муратжановна\nВрач-кардиолог высшей категории, врач ультразвуковой диагностики",
+    "hours": "10 ч. (5 ЗЕ)",
+    "dates": "",
+    "price": "45 000 KZT",
+    "module_price": "",
+    "month": ""
    }
   ]
  },
