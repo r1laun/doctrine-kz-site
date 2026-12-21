@@ -1,44 +1,5 @@
 [
  {
-  "id": "К016",
-  "slug": "gipertenzivnye-rasstroistva-i-dr-vo-vremya-beremennosti",
-  "title": {
-   "ru": "Гипертензивные расстройства и др. во время беременности",
-   "kk": "Жүктілік кезіндегі гипертензиялық бұзылыстар",
-   "en": "Hypertensive disorders in pregnancy"
-  },
-  "format": "online",
-  "cover": "zaglushka",
-  "next_date": "2026-12-20",
-  "latest": "2026-12-20",
-  "open": false,
-  "archived": false,
-  "can_record": true,
-  "record_status": "available",
-  "sessions": [
-   {
-    "sid": "Н036",
-    "kind": "Обычный",
-    "title": {
-     "ru": "Гипертензивные расстройства и др. во время беременности",
-     "kk": "Жүктілік кезіндегі гипертензиялық бұзылыстар",
-     "en": "Hypertensive disorders in pregnancy"
-    },
-    "desc": {
-     "ru": "АГ при беременности: диагностика и классификация;\nХроническая и гестационная АГ, преэклампсия;\nПризнаки тяжёлого состояния;\nКогда начинать лечение и чем;\nПрофилактика преэклампсии и АСК;\nПослеродовой период и терапия при ГВ;\nПрактические клинические алгоритмы;\nПоговорим о влиянии беременности на АД;\nО разных формах АГ;\nПрофилактика преэклампсии и кому назначать АСК\nПослеродовой период. Какие препараты можно на ГВ;\nИ многое другое",
-     "kk": "Жүктілік кезіндегі АГ: диагностика және жіктеме;\nСозылмалы және гестациялық АГ, преэклампсия;\nАуыр жағдай белгілері;\nЕмді қашан және немен бастау керек;\nПреэклампсияның алдын алу және АСҚ;\nБосанғаннан кейінгі кезең және ЕБ кезіндегі ем;\nТәжірибелік клиникалық алгоритмдер;\nЖүктіліктің АҚ-ға әсері туралы сөйлесеміз;\nАГ-ның әртүрлі түрлері туралы;\nПреэклампсияның алдын алу және АСҚ-ны кімге тағайындау керек\nБосанғаннан кейінгі кезең. ЕБ кезінде қандай препараттарды қолдануға болады;\nЖәне тағы басқалар",
-     "en": "Hypertension in pregnancy: diagnosis and classification;\nChronic and gestational hypertension, preeclampsia;\nSigns of severe condition;\nWhen to start treatment and with what;\nPreeclampsia prevention and ASA;\nPostpartum period and therapy during breastfeeding;\nPractical clinical algorithms;\nWe will talk about the effect of pregnancy on BP;\nAbout different forms of hypertension;\nPreeclampsia prevention and who should receive ASA\nPostpartum period. Which drugs can be used during breastfeeding;\nAnd much more"
-    },
-    "teacher": "Лещинская-Попова Инна Евгеньевна\nОснователь центра Doctrine, врач-кардиолог с 20-летним стажем",
-    "hours": "3 ч. (1,5 ЗЕ)",
-    "dates": "20.12.2026 - 20:00",
-    "price": "15 000 KZT",
-    "module_price": "",
-    "month": "Декабрь"
-   }
-  ]
- },
- {
   "id": "К020",
   "slug": "tredmil-test-i-vem-v-kardiologii",
   "title": {
@@ -94,6 +55,45 @@
     "price": "40 000 KZT",
     "module_price": "",
     "month": "Январь"
+   }
+  ]
+ },
+ {
+  "id": "К016",
+  "slug": "gipertenzivnye-rasstroistva-i-dr-vo-vremya-beremennosti",
+  "title": {
+   "ru": "Гипертензивные расстройства и др. во время беременности",
+   "kk": "Жүктілік кезіндегі гипертензиялық бұзылыстар",
+   "en": "Hypertensive disorders in pregnancy"
+  },
+  "format": "online",
+  "cover": "zaglushka",
+  "next_date": "",
+  "latest": "2026-12-20",
+  "open": false,
+  "archived": true,
+  "can_record": true,
+  "record_status": "available",
+  "sessions": [
+   {
+    "sid": "ARC-К016",
+    "kind": "Обычный",
+    "title": {
+     "ru": "Гипертензивные расстройства и др. во время беременности",
+     "kk": "Жүктілік кезіндегі гипертензиялық бұзылыстар",
+     "en": "Hypertensive disorders in pregnancy"
+    },
+    "desc": {
+     "ru": "АГ при беременности: диагностика и классификация;\nХроническая и гестационная АГ, преэклампсия;\nПризнаки тяжёлого состояния;\nКогда начинать лечение и чем;\nПрофилактика преэклампсии и АСК;\nПослеродовой период и терапия при ГВ;\nПрактические клинические алгоритмы;\nПоговорим о влиянии беременности на АД;\nО разных формах АГ;\nПрофилактика преэклампсии и кому назначать АСК\nПослеродовой период. Какие препараты можно на ГВ;\nИ многое другое",
+     "kk": "Жүктілік кезіндегі АГ: диагностика және жіктеме;\nСозылмалы және гестациялық АГ, преэклампсия;\nАуыр жағдай белгілері;\nЕмді қашан және немен бастау керек;\nПреэклампсияның алдын алу және АСҚ;\nБосанғаннан кейінгі кезең және ЕБ кезіндегі ем;\nТәжірибелік клиникалық алгоритмдер;\nЖүктіліктің АҚ-ға әсері туралы сөйлесеміз;\nАГ-ның әртүрлі түрлері туралы;\nПреэклампсияның алдын алу және АСҚ-ны кімге тағайындау керек\nБосанғаннан кейінгі кезең. ЕБ кезінде қандай препараттарды қолдануға болады;\nЖәне тағы басқалар",
+     "en": "Hypertension in pregnancy: diagnosis and classification;\nChronic and gestational hypertension, preeclampsia;\nSigns of severe condition;\nWhen to start treatment and with what;\nPreeclampsia prevention and ASA;\nPostpartum period and therapy during breastfeeding;\nPractical clinical algorithms;\nWe will talk about the effect of pregnancy on BP;\nAbout different forms of hypertension;\nPreeclampsia prevention and who should receive ASA\nPostpartum period. Which drugs can be used during breastfeeding;\nAnd much more"
+    },
+    "teacher": "Лещинская-Попова Инна Евгеньевна\nОснователь центра Doctrine, врач-кардиолог с 20-летним стажем",
+    "hours": "3 ч. (1,5 ЗЕ)",
+    "dates": "",
+    "price": "15 000 KZT",
+    "module_price": "",
+    "month": ""
    }
   ]
  },
